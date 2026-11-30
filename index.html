@@ -1213,7 +1213,6 @@
                     </div>
                     <div class="min-w-0">
                       <h4 id="info-card-title" class="font-extrabold text-xs sm:text-sm text-white leading-tight truncate">Informasi Peserta PKL</h4>
-                      <p id="info-card-subtitle" class="text-[10px] text-blue-200/80 truncate">Kartu Identitas Digital Astra Daihatsu</p>
                     </div>
                   </div>
                   <span id="info-card-verified-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full border border-emerald-400/30 whitespace-nowrap flex-shrink-0">
@@ -4119,7 +4118,6 @@
 
       // Adaptasi Informasi Profil Khusus Admin vs Anak PKL
       const infoTitle = document.getElementById('info-card-title');
-      const infoSub = document.getElementById('info-card-subtitle');
       const infoIcon = document.getElementById('info-card-icon');
       const infoRolePill = document.getElementById('info-profile-role-badge');
       const infoSubrolePill = document.getElementById('info-profile-sub-badge');
@@ -4141,7 +4139,6 @@
 
       if (isAdm) {
         if (infoTitle) infoTitle.innerText = "Informasi Profil Pembimbing & HRD";
-        if (infoSub) infoSub.innerText = "Data identitas resmi Administrator terhubung langsung ke sheet Admin Google Spreadsheet";
         if (infoIcon) infoIcon.setAttribute('data-lucide', 'briefcase');
         if (infoRolePill) {
           infoRolePill.innerText = currentUser.roleAkses || "Super Admin HRD";
@@ -4165,7 +4162,6 @@
         if (editLblEmail) editLblEmail.innerText = "Email Resmi Daihatsu";
       } else {
         if (infoTitle) infoTitle.innerText = "Informasi Peserta PKL";
-        if (infoSub) infoSub.innerText = "Data identitas resmi teknisi PKL Astra Daihatsu";
         if (infoIcon) infoIcon.setAttribute('data-lucide', 'user-check');
         if (infoRolePill) {
           infoRolePill.innerText = "Siswa PKL Teknisi";
