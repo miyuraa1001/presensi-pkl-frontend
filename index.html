@@ -7988,15 +7988,17 @@
         }
 
         const safeIzinIdAttr = escapeJsAttr(item.izinId);
+        const safeTglAttr = escapeJsAttr(normIzinISO || item.tanggal || '');
+        const safeNimAttr = escapeJsAttr(item.nim || '');
         let statusDisplay = '';
         if (item.status === 'Pending') {
           statusDisplay = `
             <div class="flex items-center gap-2">
-              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Disetujui', this)" class="h-9 px-5 bg-[#059669] hover:bg-emerald-700 active:scale-95 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Disetujui', this, '${safeTglAttr}', '${safeNimAttr}')" class="h-9 px-5 bg-[#059669] hover:bg-emerald-700 active:scale-95 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 <span>Setujui</span>
               </button>
-              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Ditolak', this)" class="h-9 px-5 bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200/80 active:scale-95 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Ditolak', this, '${safeTglAttr}', '${safeNimAttr}')" class="h-9 px-5 bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200/80 active:scale-95 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 <span>Tolak</span>
               </button>
@@ -8088,10 +8090,22 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    async function handleApprovePermit(izinId, newStatus, btnEl) {
+    async function handleApprovePermit(izinId, newStatus, btnEl, tanggalTarget, nimTarget) {
       let approvals = getInboxApprovals();
       const targetIdStr = String(izinId || '').trim();
-      const idx = approvals.findIndex(a => String(a.izinId || '').trim() === targetIdStr);
+      const targetTglStr = String(tanggalTarget || '').trim().slice(0, 10);
+      const targetNimStr = String(nimTarget || '').trim();
+
+      // Cocokkan izinId + tanggal (agar pengajuan di hari yang sama tidak tertukar!)
+      let idx = approvals.findIndex(a => {
+        const aId = String(a.izinId || '').trim();
+        const aTgl = String(normalizeSheetDate(a.tanggal) || a.tanggal || '').trim().slice(0, 10);
+        const aNim = String(a.nim || '').trim();
+        return aId === targetIdStr && (!targetTglStr || aTgl === targetTglStr) && (!targetNimStr || aNim === targetNimStr);
+      });
+      if (idx === -1) {
+        idx = approvals.findIndex(a => String(a.izinId || '').trim() === targetIdStr);
+      }
       if (idx === -1) {
         showAppToast("Data Tidak Ditemukan", "ID pengajuan tidak ditemukan. Memuat ulang data terbaru...", "warning");
         syncDataFromDatabase(false);
