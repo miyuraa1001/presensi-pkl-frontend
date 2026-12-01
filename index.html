@@ -174,13 +174,27 @@
     .print-only-header {
       display: none;
     }
+
+    /* Smooth Desktop Collapsible Sidebar */
+    #sidebar {
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+    #sidebar.sidebar-collapsed {
+      width: 0 !important;
+      min-width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: none !important;
+    }
   </style>
 </head>
 <body class="bg-[#F4F6FA] text-slate-800 antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
 
   <!-- ==================== DESKTOP SIDEBAR ==================== -->
-  <aside id="sidebar" class="hidden md:flex md:sticky md:top-0 md:h-screen w-64 bg-[#0d1a3a] text-white flex-shrink-0 flex-col justify-between p-4 z-40 shadow-xl">
-    <div>
+  <aside id="sidebar" class="hidden md:flex md:sticky md:top-0 md:h-screen w-64 bg-[#0d1a3a] text-white flex-shrink-0 flex-col justify-between p-4 z-40 shadow-xl overflow-hidden">
+    <div class="w-56">
       <!-- Brand & Header -->
       <div class="px-2 pt-2 pb-4 border-b border-slate-700/60">
         <div class="flex flex-col items-center justify-center">
@@ -225,7 +239,7 @@
     </div>
 
     <!-- Bottom Footer Meta -->
-    <div class="pt-4 border-t border-slate-800 text-[11px] text-slate-400 flex items-center gap-2.5">
+    <div class="w-56 pt-4 border-t border-slate-800 text-[11px] text-slate-400 flex items-center gap-2.5">
       <div class="w-6 h-6 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 flex-shrink-0">
         <i data-lucide="info" class="w-3.5 h-3.5"></i>
       </div>
@@ -243,8 +257,13 @@
 
     <!-- TOPBAR / HEADER (Mobile + Desktop) -->
     <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 sm:px-6 md:px-8 py-2.5 sm:py-3.5 flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_4px_rgba(15,23,42,0.04)]">
-      <!-- Left: Logo & Menu Title -->
+      <!-- Left: Logo, Sidebar Toggle (Desktop) & Menu Title -->
       <div class="flex items-center gap-2 sm:gap-3.5 min-w-0 flex-1 mr-2">
+        <!-- Desktop Collapsible Sidebar Toggle Button -->
+        <button type="button" onclick="toggleDesktopSidebar()" id="btn-toggle-sidebar" class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 transition active:scale-95 cursor-pointer flex-shrink-0 shadow-2xs" title="Tutup Sidebar" aria-label="Tutup atau Buka Sidebar">
+          <i id="icon-toggle-sidebar" data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+
         <!-- Mobile Official Daihatsu Logo Emblem -->
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200/90 flex items-center justify-center md:hidden shadow-2xs flex-shrink-0 p-1">
           <img src="Image/Logo-Daihatsu.png" alt="Astra Daihatsu" class="w-full h-full object-contain">
@@ -4515,6 +4534,40 @@
     }
 
     // --- 5. LOGIKA NAVIGASI TAB (SYNC SIDEBAR & MOBILE BOTTOM NAVBAR) ---
+    function toggleDesktopSidebar(forceCollapsed) {
+      const sidebar = document.getElementById('sidebar');
+      const btn = document.getElementById('btn-toggle-sidebar');
+      if (!sidebar) return;
+
+      const willCollapse = (typeof forceCollapsed === 'boolean')
+        ? forceCollapsed
+        : !sidebar.classList.contains('sidebar-collapsed');
+
+      sidebar.classList.toggle('sidebar-collapsed', willCollapse);
+      try { localStorage.setItem('pkl_sidebar_collapsed', willCollapse ? '1' : '0'); } catch (e) {}
+
+      if (btn) {
+        btn.title = willCollapse ? 'Buka Sidebar' : 'Tutup Sidebar';
+        btn.innerHTML = `<i id="icon-toggle-sidebar" data-lucide="${willCollapse ? 'panel-left-open' : 'panel-left-close'}" class="w-4 h-4"></i>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // Sesuaikan ulang ukuran peta Leaflet setelah animasi transisi sidebar selesai
+      setTimeout(() => {
+        try { if (typeof liveMap !== 'undefined' && liveMap) liveMap.invalidateSize(); } catch (e) {}
+        try { if (typeof clockFlowMap !== 'undefined' && clockFlowMap) clockFlowMap.invalidateSize(); } catch (e) {}
+      }, 300);
+    }
+
+    // Pulihkan status sidebar (terbuka/tertutup) saat halaman dimuat
+    (function restoreDesktopSidebarState() {
+      try {
+        if (localStorage.getItem('pkl_sidebar_collapsed') === '1') {
+          toggleDesktopSidebar(true);
+        }
+      } catch (e) {}
+    })();
+
     function switchTab(tabId) {
       const tabs = ['dashboard', 'presensi', 'izin', 'rekap', 'pengaturan'];
       tabs.forEach(t => {
