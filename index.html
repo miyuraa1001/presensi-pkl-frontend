@@ -6073,7 +6073,7 @@
             dateColor = 'text-blue-700';
           }
         } else if (item.kategori === 'Sakit') {
-          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 shadow-2xs"><i data-lucide="activity" class="w-3.5 h-3.5 text-red-600"></i> Sakit (SKD)</span>`;
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 shadow-2xs"><i data-lucide="stethoscope" class="w-3.5 h-3.5 text-red-600"></i> Sakit (SKD)</span>`;
           accentBorder = 'border-l-red-500';
           dateBoxBg = 'bg-red-50';
           dateBoxBorder = 'border-red-200';
@@ -7951,7 +7951,7 @@
       container.innerHTML = filtered.map(item => {
         const isSakit = item.jenis === 'Sakit';
         const typeBadge = isSakit 
-          ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 text-[#DC2626] border border-red-200/80"><i data-lucide="x-circle" class="w-3.5 h-3.5 text-[#DC2626]"></i> Sakit</span>`
+          ? `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-red-50 text-[#DC2626] border border-red-200/80"><i data-lucide="stethoscope" class="w-3.5 h-3.5 text-[#DC2626]"></i> Sakit</span>`
           : `<span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#2563EB]"></i> Izin Keperluan</span>`;
 
         // Format Tanggal Tidak Hadir (Indonesia lengkap) & Label Pengajuan di Muka (H+N / Hari Ini / Besok)
