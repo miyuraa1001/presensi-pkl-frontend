@@ -26,6 +26,10 @@
   <!-- Leaflet.js Real Interactive Map (OpenStreetMap) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- jsPDF & AutoTable (Download Rekap PDF Formal Monokrom) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -1031,22 +1035,72 @@
           </div>
         </div>
 
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 md:pb-3 md:border-b md:border-slate-200">
-          <div class="hidden md:block">
-            <h3 class="font-extrabold text-slate-900 text-lg">Rekapitulasi Kehadiran</h3>
-            <p class="text-xs text-slate-500">Daftar kehadiran &amp; perizinan PKL teknisi bengkel</p>
+        <!-- Focused Single-Student Banner (Muncul saat Admin klik 'Lihat Rekap Presensi' per siswa) -->
+        <div id="rekap-student-focus-banner" class="hidden bg-blue-50/90 border border-blue-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0 shadow-xs" id="rekap-focus-avatar">S</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white">Rekap 1 Siswa</span>
+                <h4 id="rekap-focus-name" class="font-extrabold text-slate-900 text-sm truncate">-</h4>
+              </div>
+              <p id="rekap-focus-meta" class="text-[11px] text-slate-600 truncate mt-0.5">-</p>
+            </div>
           </div>
-          <!-- Filter & Export (Compact 2-Col Row on Mobile) -->
-          <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full md:w-auto no-print">
-            <select id="rekap-filter-kategori" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
-              <option value="ALL">Semua Kategori</option>
-              <option value="Hadir">Hadir Saja</option>
-              <option value="Sakit">Sakit Saja</option>
-              <option value="Izin">Izin Saja</option>
-            </select>
-            <button onclick="exportRekapPDF()" id="btn-export-pdf" class="h-10 px-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap">
-              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-              <span>Cetak / PDF</span>
+          <button type="button" onclick="resetRekapStudentFilter()" class="h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer flex-shrink-0 whitespace-nowrap">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <span>Lihat Semua Siswa</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:pb-3 lg:border-b lg:border-slate-200">
+          <div class="hidden md:block">
+            <h3 id="rekap-page-heading" class="font-extrabold text-slate-900 text-lg">Rekapitulasi Kehadiran</h3>
+            <p id="rekap-page-subheading" class="text-xs text-slate-500">Daftar kehadiran &amp; perizinan PKL teknisi bengkel</p>
+          </div>
+          <!-- Filter Bulan, Tahun, Siswa (Admin), Kategori & Tombol Download Rekap (Khusus Admin) -->
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto no-print">
+            <div id="rekap-filter-siswa-wrap" class="hidden col-span-2 sm:col-span-1 sm:w-44">
+              <select id="rekap-filter-siswa" onchange="handleRekapSiswaFilterChange(this.value)" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <option value="ALL">Semua Siswa PKL</option>
+              </select>
+            </div>
+            <div class="sm:w-32">
+              <select id="rekap-filter-bulan" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <option value="ALL">Semua Bulan</option>
+                <option value="01">Januari</option>
+                <option value="02">Februari</option>
+                <option value="03">Maret</option>
+                <option value="04">April</option>
+                <option value="05">Mei</option>
+                <option value="06">Juni</option>
+                <option value="07">Juli</option>
+                <option value="08">Agustus</option>
+                <option value="09">September</option>
+                <option value="10">Oktober</option>
+                <option value="11">November</option>
+                <option value="12">Desember</option>
+              </select>
+            </div>
+            <div class="sm:w-28">
+              <select id="rekap-filter-tahun" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <option value="ALL">Semua Tahun</option>
+                <option value="2025">2025</option>
+                <option value="2026">2026</option>
+                <option value="2027">2027</option>
+              </select>
+            </div>
+            <div class="col-span-2 sm:col-span-1 sm:w-36">
+              <select id="rekap-filter-kategori" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Hadir">Hadir Saja</option>
+                <option value="Sakit">Sakit Saja</option>
+                <option value="Izin">Izin Saja</option>
+              </select>
+            </div>
+            <button onclick="exportRekapPDF()" id="btn-export-pdf" class="hidden col-span-2 sm:col-span-1 h-10 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download Rekap</span>
             </button>
           </div>
         </div>
@@ -1161,26 +1215,20 @@
           </div>
         </div>
 
-        <!-- Print-only Signature Block (Formal Report) -->
+        <!-- Print-only Signature Block (Formal Report: Kepala Bengkel & HRD tanpa NPK) -->
         <div class="print-only-header mt-8 pt-4">
-          <div class="grid grid-cols-3 gap-4 text-center text-xs">
+          <div class="grid grid-cols-2 gap-8 text-center text-xs">
             <div>
-              <p class="text-slate-600 font-medium">Siswa Praktik (PKL),</p>
+              <p class="text-slate-700 font-medium">Mengetahui,</p>
+              <p class="text-slate-700 font-semibold">Kepala Bengkel</p>
               <div class="h-20"></div>
-              <p class="font-bold text-slate-900 underline" id="print-sign-student">Mekanik PKL</p>
-              <p class="text-[10px] text-slate-500">NISN / NIM: <span id="print-sign-nim">-</span></p>
+              <p class="font-bold text-slate-900">( ________________________ )</p>
             </div>
             <div>
-              <p class="text-slate-600 font-medium">Pembimbing Bengkel,</p>
+              <p class="text-slate-700 font-medium">Mengetahui,</p>
+              <p class="text-slate-700 font-semibold">HRD / Personalia</p>
               <div class="h-20"></div>
-              <p class="font-bold text-slate-900 underline">Foreman / Service Advisor</p>
-              <p class="text-[10px] text-slate-500">Workshop Astra Daihatsu A. Yani</p>
-            </div>
-            <div>
-              <p class="text-slate-600 font-medium">Mengetahui (Pimpinan Bengkel),</p>
-              <div class="h-20"></div>
-              <p class="font-bold text-slate-900 underline">Kepala Bengkel / Workshop Head</p>
-              <p class="text-[10px] text-slate-500">PT. Astra International Tbk</p>
+              <p class="font-bold text-slate-900 underline" id="print-sign-hrd">Indah Pratiwi</p>
             </div>
           </div>
         </div>
@@ -4536,6 +4584,17 @@
       }
 
       if (tabId === 'rekap') {
+        if (currentUserRole === 'admin') {
+          populateRekapSiswaFilter();
+          if (!window._keepSingleStudentRekap) {
+            const selSiswa = document.getElementById('rekap-filter-siswa');
+            if (selSiswa) {
+              selSiswa.value = 'ALL';
+              if (window.refreshCustomDropdownLabel) window.refreshCustomDropdownLabel(selSiswa);
+            }
+          }
+          window._keepSingleStudentRekap = false;
+        }
         renderRekapTable();
       }
 
@@ -5697,9 +5756,83 @@
         });
       });
 
-      // Filter Siswa jika admin
+      // Filter Siswa jika admin (pencocokan string NIM agar akurat)
       if (currentUserRole === 'admin' && filterSiswa && filterSiswa !== 'ALL') {
-        combined = combined.filter(c => c.nim === filterSiswa);
+        const targetNim = String(filterSiswa).trim();
+        combined = combined.filter(c => String(c.nim || '').trim() === targetNim);
+      }
+
+      // Filter Bulan & Tahun
+      const filterBulanEl = document.getElementById('rekap-filter-bulan');
+      const filterTahunEl = document.getElementById('rekap-filter-tahun');
+      const filterBulan = filterBulanEl ? filterBulanEl.value : 'ALL';
+      const filterTahun = filterTahunEl ? filterTahunEl.value : 'ALL';
+
+      if (filterBulan && filterBulan !== 'ALL') {
+        combined = combined.filter(c => String(c.tanggal || '').slice(5, 7) === filterBulan);
+      }
+      if (filterTahun && filterTahun !== 'ALL') {
+        combined = combined.filter(c => String(c.tanggal || '').slice(0, 4) === filterTahun);
+      }
+
+      // Hitung metrik ringkasan sesuai filter Siswa + Bulan + Tahun (sebelum filter kategori agar akurat)
+      let mHadir = 0, mSakit = 0, mIzin = 0, mTotalMinutes = 0;
+      combined.forEach(c => {
+        if (c.kategori === 'Hadir') {
+          mHadir++;
+          if (c.inTime !== '-' && c.outTime !== '-') {
+            const pIn = String(c.inTime).split(':').map(Number);
+            const pOut = String(c.outTime).split(':').map(Number);
+            if (pIn.length >= 2 && pOut.length >= 2 && !isNaN(pIn[0]) && !isNaN(pOut[0])) {
+              const diffM = (pOut[0] * 60 + pOut[1]) - (pIn[0] * 60 + pIn[1]);
+              if (diffM > 0) mTotalMinutes += diffM;
+            }
+          }
+        } else if (c.kategori === 'Sakit') {
+          mSakit++;
+        } else {
+          mIzin++;
+        }
+      });
+      const mTotalJam = mTotalMinutes > 0 ? Math.round((mTotalMinutes / 60) * 10) / 10 : (mHadir * 8);
+
+      const elMHadir = document.getElementById('rekap-metric-hadir');
+      const elMSakit = document.getElementById('rekap-metric-sakit');
+      const elMIzin = document.getElementById('rekap-metric-izin');
+      const elMJam = document.getElementById('rekap-metric-jam');
+      if (elMHadir) elMHadir.innerText = `${mHadir} Hari`;
+      if (elMSakit) elMSakit.innerText = `${mSakit} Hari`;
+      if (elMIzin) elMIzin.innerText = `${mIzin} Hari`;
+      if (elMJam) elMJam.innerText = `${mTotalJam} Jam`;
+
+      // Update Banner Fokus 1 Siswa (khusus Admin)
+      const focusBanner = document.getElementById('rekap-student-focus-banner');
+      const rekapHeading = document.getElementById('rekap-page-heading');
+      const rekapSub = document.getElementById('rekap-page-subheading');
+      let selectedStudentObj = null;
+      if (currentUserRole === 'admin' && filterSiswa && filterSiswa !== 'ALL') {
+        const allStudents = getStudentsList();
+        selectedStudentObj = allStudents.find(s => String(s.nim || '').trim() === String(filterSiswa).trim()) || {
+          nama: (combined[0] && combined[0].nama) || 'Siswa PKL',
+          nim: filterSiswa,
+          instansi: '-',
+          jurusan: '-'
+        };
+        if (focusBanner) {
+          focusBanner.classList.remove('hidden');
+          const fAvatar = document.getElementById('rekap-focus-avatar');
+          const fName = document.getElementById('rekap-focus-name');
+          const fMeta = document.getElementById('rekap-focus-meta');
+          if (fAvatar) fAvatar.innerText = String(selectedStudentObj.nama || 'S').charAt(0).toUpperCase();
+          if (fName) fName.innerText = `${selectedStudentObj.nama} (NIM: ${selectedStudentObj.nim})`;
+          if (fMeta) fMeta.innerText = `${selectedStudentObj.instansi || '-'} • ${selectedStudentObj.jurusan || '-'}`;
+        }
+        if (rekapHeading) rekapHeading.innerText = `Rekap Presensi — ${selectedStudentObj.nama}`;
+        if (rekapSub) rekapSub.innerText = `Riwayat kehadiran individu siswa PKL (${selectedStudentObj.instansi || '-'})`;
+      } else {
+        if (focusBanner) focusBanner.classList.add('hidden');
+        if (rekapHeading) rekapHeading.innerText = currentUserRole === 'admin' ? 'Rekapitulasi Seluruh Siswa PKL' : 'Rekapitulasi Kehadiran';
+        if (rekapSub) rekapSub.innerText = 'Daftar kehadiran & perizinan PKL teknisi bengkel';
       }
 
       // Filter Kategori
@@ -5710,9 +5843,16 @@
       // 4. Urutkan berdasarkan tanggal terbaru
       combined.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
 
-      if (filter !== 'ALL') {
-        combined = combined.filter(c => c.kategori === filter);
-      }
+      // Simpan snapshot data terfilter untuk Download Rekap PDF
+      window._lastRekapRenderData = {
+        rows: combined,
+        filterSiswa: filterSiswa,
+        filterBulan: filterBulan,
+        filterTahun: filterTahun,
+        filterKategori: filter,
+        studentObj: selectedStudentObj,
+        stats: { hadir: mHadir, sakit: mSakit, izin: mIzin, totalJam: mTotalJam }
+      };
 
       if (badgeCount) {
         badgeCount.innerText = `${combined.length} Hari Catatan`;
@@ -6689,8 +6829,347 @@
       document.getElementById('photo-modal').classList.add('hidden');
     }
 
-    function exportRekapPDF() {
-      window.print();
+    function loadImageAsDataUrl(url) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || img.width;
+            canvas.height = img.naturalHeight || img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            resolve({ dataUrl: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height });
+          } catch (e) {
+            resolve(null);
+          }
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+    }
+
+    async function exportRekapPDF() {
+      if (currentUserRole !== 'admin') {
+        showToast("Fitur Download Rekap PDF hanya tersedia untuk akun HRD Admin.", "warning");
+        return;
+      }
+
+      // Pastikan data rekap terbaru sudah ter-render
+      renderRekapTable();
+      const data = window._lastRekapRenderData;
+      if (!data) {
+        showToast("Data rekap belum tersedia.", "warning");
+        return;
+      }
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Library PDF belum termuat, membuka mode cetak browser...", "info");
+        window.print();
+        return;
+      }
+
+      const btn = document.getElementById('btn-export-pdf');
+      const oldBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyiapkan PDF...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const marginX = 14;
+        const contentW = pageW - marginX * 2;
+
+        const monthsFull = {
+          '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+          '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+          '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+        };
+        const daysIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const monthsArr = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        let periodeLabel = 'Semua Periode';
+        if (data.filterBulan !== 'ALL' && data.filterTahun !== 'ALL') {
+          periodeLabel = `${monthsFull[data.filterBulan] || data.filterBulan} ${data.filterTahun}`;
+        } else if (data.filterBulan !== 'ALL') {
+          periodeLabel = `Bulan ${monthsFull[data.filterBulan] || data.filterBulan}`;
+        } else if (data.filterTahun !== 'ALL') {
+          periodeLabel = `Tahun ${data.filterTahun}`;
+        }
+
+        const isSingleStudent = Boolean(data.filterSiswa && data.filterSiswa !== 'ALL' && data.studentObj);
+        const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : {
+          name: 'Workshop Astra Daihatsu Ahmad Yani, Bandar Lampung',
+          address: 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119'
+        };
+
+        // 1. HEADER KOP SURAT (Sesuai format resmi Astra Daihatsu)
+        const logoObj = await loadImageAsDataUrl('Image/Logo-Daihatsu.png');
+        let textStartX = marginX;
+        if (logoObj && logoObj.dataUrl) {
+          const logoH = 12;
+          const logoW = (logoObj.width / logoObj.height) * logoH;
+          doc.addImage(logoObj.dataUrl, 'PNG', marginX, 11, Math.min(logoW, 24), logoH);
+          textStartX = marginX + Math.min(logoW, 24) + 3.5;
+        }
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11.5);
+        doc.text('PT. ASTRA INTERNATIONAL TBK - DAIHATSU', textStartX, 15);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text(activeBranch.name || 'Workshop Astra Daihatsu Ahmad Yani, Bandar Lampung', textStartX, 19.5);
+
+        doc.setFontSize(7.5);
+        doc.setTextColor(60, 60, 60);
+        const addrLines = doc.splitTextToSize(activeBranch.address || 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119', 105);
+        doc.text(addrLines[0] || '', textStartX, 23.2);
+
+        // Badge kanan atas "LAPORAN RESMI PKL" (monokrom hitam-putih)
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.35);
+        doc.roundedRect(pageW - marginX - 36, 12.5, 36, 7.5, 1, 1);
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.text('LAPORAN RESMI PKL', pageW - marginX - 18, 17.3, { align: 'center' });
+
+        // Garis tebal pemisah kop surat
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.7);
+        doc.line(marginX, 26.5, pageW - marginX, 26.5);
+
+        // 2. JUDUL LAPORAN
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10.5);
+        doc.setTextColor(0, 0, 0);
+        doc.text('REKAPITULASI KEHADIRAN & JAM KERJA PRAKTIK KERJA LAPANGAN (PKL)', pageW / 2, 33, { align: 'center' });
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(50, 50, 50);
+        const subTitle = isSingleStudent
+          ? `Periode: ${periodeLabel}  •  Laporan Individu Peserta PKL`
+          : `Periode: ${periodeLabel}  •  Laporan Seluruh Peserta PKL`;
+        doc.text(subTitle, pageW / 2, 37.5, { align: 'center' });
+
+        // 3. KOTAK INFORMASI (Monokrom Bersih — Akurat per Mode)
+        const boxY = 41.5;
+        const boxH = isSingleStudent ? 21 : 16;
+        doc.setDrawColor(0, 0, 0);
+        doc.setLineWidth(0.3);
+        doc.setFillColor(250, 250, 250);
+        doc.roundedRect(marginX, boxY, contentW, boxH, 1.5, 1.5, 'FD');
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(8.5);
+        const colLeftX = marginX + 4;
+        const colRightX = marginX + contentW / 2 + 2;
+
+        if (isSingleStudent) {
+          const st = data.studentObj;
+          doc.setFont('helvetica', 'bold'); doc.text('Nama Siswa', colLeftX, boxY + 5.5);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${st.nama || '-'}`, colLeftX + 24, boxY + 5.5);
+
+          doc.setFont('helvetica', 'bold'); doc.text('NISN / NIM', colLeftX, boxY + 11.2);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${st.nim || '-'}`, colLeftX + 24, boxY + 11.2);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Periode', colLeftX, boxY + 16.9);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${periodeLabel}`, colLeftX + 24, boxY + 16.9);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Asal Sekolah', colRightX, boxY + 5.5);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 34)}`, colRightX + 27, boxY + 5.5);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Program Keahlian', colRightX, boxY + 11.2);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 34)}`, colRightX + 27, boxY + 11.2);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Ringkasan', colRightX, boxY + 16.9);
+          doc.setFont('helvetica', 'normal');
+          doc.text(`:  Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin} (${data.stats.totalJam} Jam)`, colRightX + 27, boxY + 16.9);
+        } else {
+          const uniqueStudents = new Set(data.rows.map(r => String(r.nim || r.nama || ''))).size;
+          doc.setFont('helvetica', 'bold'); doc.text('Jenis Laporan', colLeftX, boxY + 6);
+          doc.setFont('helvetica', 'normal'); doc.text(':  Rekapitulasi Seluruh Peserta PKL', colLeftX + 25, boxY + 6);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Periode', colLeftX, boxY + 11.8);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${periodeLabel}`, colLeftX + 25, boxY + 11.8);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Total Catatan', colRightX, boxY + 6);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${data.rows.length} Baris (${uniqueStudents} Peserta PKL)`, colRightX + 24, boxY + 6);
+
+          doc.setFont('helvetica', 'bold'); doc.text('Ringkasan', colRightX, boxY + 11.8);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin}`, colRightX + 24, boxY + 11.8);
+        }
+
+        // 4. TABEL FORMAL MONOKROM (HITAM-PUTIH, RAPI, TIDAK TERPOTONG)
+        const tableStartY = boxY + boxH + 5;
+        let headCols = [];
+        let bodyRows = [];
+        let colStyles = {};
+
+        const formatDateIndo = (isoStr, withDay) => {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return isoStr || '-';
+          const dStr = `${d.getDate()} ${monthsArr[d.getMonth()]} ${d.getFullYear()}`;
+          return withDay ? `${daysIndo[d.getDay()]}, ${dStr}` : dStr;
+        };
+
+        if (isSingleStudent) {
+          headCols = [['No', 'Hari & Tanggal', 'Status Kehadiran', 'Jam Masuk', 'Jam Pulang', 'Durasi', 'Keterangan']];
+          bodyRows = data.rows.map((item, idx) => {
+            const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
+            let jamOut = '-';
+            if (item.outTime && item.outTime !== '-') jamOut = `${item.outTime} WIB`;
+            else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
+            else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
+
+            const ket = item.kategori === 'Hadir'
+              ? (item.inJarak !== null ? `Radius IN ${item.inJarak}m` + (item.outJarak !== null ? ` / OUT ${item.outJarak}m` : '') : 'Valid Bengkel')
+              : (item.keterangan || '-');
+
+            return [
+              String(idx + 1),
+              formatDateIndo(item.tanggal, true),
+              item.statusText || item.kategori || '-',
+              jamIn,
+              jamOut,
+              item.duration || '-',
+              ket
+            ];
+          });
+          colStyles = {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 37 },
+            2: { cellWidth: 28 },
+            3: { cellWidth: 21, halign: 'center' },
+            4: { cellWidth: 24, halign: 'center' },
+            5: { cellWidth: 22, halign: 'center' },
+            6: { cellWidth: 41 }
+          };
+        } else {
+          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status Kehadiran', 'Jam Masuk', 'Jam Pulang', 'Durasi']];
+          bodyRows = data.rows.map((item, idx) => {
+            const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
+            let jamOut = '-';
+            if (item.outTime && item.outTime !== '-') jamOut = `${item.outTime} WIB`;
+            else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
+            else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
+
+            return [
+              String(idx + 1),
+              formatDateIndo(item.tanggal, false),
+              `${item.nama || '-'}\n(${item.nim || '-'})`,
+              item.statusText || item.kategori || '-',
+              jamIn,
+              jamOut,
+              item.duration || '-'
+            ];
+          });
+          colStyles = {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 28 },
+            2: { cellWidth: 43 },
+            3: { cellWidth: 31 },
+            4: { cellWidth: 22, halign: 'center' },
+            5: { cellWidth: 25, halign: 'center' },
+            6: { cellWidth: 24, halign: 'center' }
+          };
+        }
+
+        if (bodyRows.length === 0) {
+          bodyRows = [['-', 'Tidak ada data kehadiran pada periode yang dipilih.', '', '', '', '', '']];
+        }
+
+        doc.autoTable({
+          startY: tableStartY,
+          head: headCols,
+          body: bodyRows,
+          theme: 'grid',
+          margin: { left: marginX, right: marginX },
+          styles: {
+            font: 'helvetica',
+            fontSize: 8,
+            textColor: [0, 0, 0],
+            lineColor: [90, 90, 90],
+            lineWidth: 0.2,
+            cellPadding: 2.3,
+            valign: 'middle'
+          },
+          headStyles: {
+            fillColor: [238, 238, 238],
+            textColor: [0, 0, 0],
+            fontStyle: 'bold',
+            lineColor: [0, 0, 0],
+            lineWidth: 0.3,
+            halign: 'center'
+          },
+          alternateRowStyles: {
+            fillColor: [250, 250, 250]
+          },
+          columnStyles: colStyles
+        });
+
+        // 5. BLOK TANDA TANGAN (Hanya 2 Pihak: Kepala Bengkel & HRD Indah Pratiwi tanpa NPK)
+        let signY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : tableStartY + 20) + 12;
+        if (signY + 38 > pageH - 12) {
+          doc.addPage();
+          signY = 24;
+        }
+
+        const nowPrint = new Date();
+        const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
+        const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'Indah Pratiwi';
+
+        const leftSignX = marginX + 38;
+        const rightSignX = pageW - marginX - 38;
+
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(9);
+
+        // Kiri: Mengetahui Kepala Bengkel
+        doc.setFont('helvetica', 'normal');
+        doc.text('Mengetahui,', leftSignX, signY, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text('Kepala Bengkel', leftSignX, signY + 5, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.text('( ________________________ )', leftSignX, signY + 27, { align: 'center' });
+
+        // Kanan: HRD (Indah Pratiwi, tanpa NPK)
+        doc.setFont('helvetica', 'normal');
+        doc.text(`Bandar Lampung, ${printDateStr}`, rightSignX, signY, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text('HRD / Personalia', rightSignX, signY + 5, { align: 'center' });
+        doc.text(hrdName, rightSignX, signY + 27, { align: 'center' });
+        const hrdTextW = doc.getTextWidth(hrdName);
+        doc.setLineWidth(0.3);
+        doc.line(rightSignX - hrdTextW / 2, signY + 28, rightSignX + hrdTextW / 2, signY + 28);
+
+        // 6. DOWNLOAD FILE PDF LANGSUNG
+        const safePeriode = periodeLabel.replace(/[^a-zA-Z0-9]+/g, '_');
+        const safeFileName = isSingleStudent
+          ? `Rekap_PKL_${String(data.studentObj.nama || 'Siswa').replace(/[^a-zA-Z0-9]+/g, '_')}_${safePeriode}.pdf`
+          : `Rekap_Seluruh_PKL_${safePeriode}.pdf`;
+
+        doc.save(safeFileName);
+        showToast(`Rekap PDF (${safeFileName}) berhasil diunduh!`, "success");
+      } catch (err) {
+        console.error('exportRekapPDF error:', err);
+        showToast("Gagal membuat PDF: " + err.message, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
     }
 
     // ==================== 13. MULTI-ROLE & HR ADMIN SYSTEM ====================
@@ -6877,14 +7356,22 @@
         try { renderInboxApprovals(); } catch (e) { console.warn('renderInboxApprovals err:', e); }
       }
 
-      // 7. Tampilan Tab 4: Rekap (Tampilkan filter per siswa khusus admin)
-      const rekapSiswaFilter = document.getElementById('rekap-filter-siswa');
-      if (rekapSiswaFilter) {
+      // 7. Tampilan Tab 4: Rekap (Filter per siswa & tombol Download Rekap PDF HANYA untuk Admin)
+      const rekapSiswaWrap = document.getElementById('rekap-filter-siswa-wrap');
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      if (rekapSiswaWrap) {
         if (isAdm) {
-          rekapSiswaFilter.classList.remove('hidden');
+          rekapSiswaWrap.classList.remove('hidden');
           populateRekapSiswaFilter();
         } else {
-          rekapSiswaFilter.classList.add('hidden');
+          rekapSiswaWrap.classList.add('hidden');
+        }
+      }
+      if (btnExportPdf) {
+        if (isAdm) {
+          btnExportPdf.classList.remove('hidden');
+        } else {
+          btnExportPdf.classList.add('hidden');
         }
       }
 
@@ -7198,13 +7685,37 @@
       if (currentVal) select.value = currentVal;
     }
 
-    function filterRekapByStudent(nim) {
-      switchTab('rekap');
+    function handleRekapSiswaFilterChange(val) {
+      renderRekapTable();
+    }
+
+    function resetRekapStudentFilter() {
       const select = document.getElementById('rekap-filter-siswa');
       if (select) {
-        select.value = nim;
-        renderRekapTable();
+        select.value = 'ALL';
+        if (window.refreshCustomDropdownLabel) window.refreshCustomDropdownLabel(select);
       }
+      renderRekapTable();
+    }
+
+    function filterRekapByStudent(nim) {
+      populateRekapSiswaFilter();
+      const select = document.getElementById('rekap-filter-siswa');
+      if (select) {
+        const strNim = String(nim || '').trim();
+        // Jika opsi belum ada, tambahkan sementara agar tetap bisa terfilter
+        const exists = Array.from(select.options).some(o => String(o.value).trim() === strNim);
+        if (!exists && strNim) {
+          const opt = document.createElement('option');
+          opt.value = strNim;
+          opt.textContent = `Siswa (${strNim})`;
+          select.appendChild(opt);
+        }
+        select.value = strNim;
+        if (window.refreshCustomDropdownLabel) window.refreshCustomDropdownLabel(select);
+      }
+      window._keepSingleStudentRekap = true;
+      switchTab('rekap');
     }
 
     // --- 13.3 INBOX PERSETUJUAN IZIN / SAKIT (HR ADMIN APPROVALS) ---
@@ -7966,6 +8477,9 @@
     // =========================================================================
     (function initGlobalCustomDropdownSystem() {
       const DROPDOWN_TITLES = {
+        'rekap-filter-siswa': 'Pilih Peserta PKL',
+        'rekap-filter-bulan': 'Pilih Bulan Rekap',
+        'rekap-filter-tahun': 'Pilih Tahun Rekap',
         'rekap-filter-kategori': 'Filter Kategori Kehadiran',
         'cfg-branch-select': 'Pilih Cabang Workshop',
         'reg-cabang': 'Pilih Cabang Penempatan PKL',
