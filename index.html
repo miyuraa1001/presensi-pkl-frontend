@@ -5784,7 +5784,7 @@
       if (mobileCards) mobileCards.innerHTML = '';
 
       const presensiLogs = getAttendanceLogs();
-      const izinLogs = getIzinLogs();
+      const izinLogs = (currentUserRole === 'admin') ? getInboxApprovals() : getIzinLogs();
 
       // 1. Group presensi kehadiran berdasarkan tanggal & siswa
       const dailyMap = {};
@@ -5870,7 +5870,7 @@
         });
       });
 
-      // 3. Tambahkan log pengajuan izin dan sakit
+      // 3. Tambahkan log pengajuan izin dan sakit (lengkap dengan status verifikasi HRD)
       izinLogs.forEach(i => {
         if (currentUserRole !== 'admin' && i.nim && currentUser.nim && currentUser.nim !== '-' && String(i.nim).trim() !== String(currentUser.nim).trim()) {
           return;
@@ -5882,6 +5882,7 @@
           kategori: i.jenis || i.kategori || 'Izin',
           statusTipe: (i.jenis === 'Sakit' || i.kategori === 'Sakit') ? 'SAKIT' : 'IZIN',
           statusText: (i.jenis === 'Sakit' || i.kategori === 'Sakit') ? 'Sakit (SKD)' : 'Izin Dispensasi',
+          approvalStatus: i.status || 'Pending',
           inLog: null,
           outLog: null,
           inTime: '-',
@@ -6210,27 +6211,47 @@
           radiusDesktop = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-400 bg-slate-50 border border-slate-200">Dispensasi</span>`;
         }
 
-        // 6. Verifikasi & Berkas
+        // 6. Verifikasi & Berkas (GPS Valid untuk Hadir; Status Persetujuan HRD untuk Sakit/Izin)
         let verificationBadge = '';
         if (item.kategori === 'Hadir') {
           verificationBadge = `
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> GPS Valid
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 shadow-2xs">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#059669]"></i> GPS Valid
             </span>
           `;
-        } else if (item.buktiUrl && item.buktiUrl.length > 5 && item.buktiUrl !== '-') {
-          const safeBuktiUrl = sanitizeMediaUrl(item.buktiUrl);
-          verificationBadge = safeBuktiUrl ? `
-            <button onclick="previewPhotoModal('${escapeJsAttr(safeBuktiUrl)}', '${escapeJsAttr(item.statusText)}', '${escapeJsAttr(item.tanggal)}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition shadow-2xs active:scale-95" title="Buka Dokumen SKD">
-              <i data-lucide="file-check" class="w-3.5 h-3.5 text-blue-600"></i> Dokumen SKD
-            </button>
-          ` : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200">Dispensasi</span>`;
         } else {
-          verificationBadge = `
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-slate-500 bg-slate-100 border border-slate-200">
-              Dispensasi
-            </span>
-          `;
+          const stVerif = String(item.approvalStatus || 'Pending').trim().toLowerCase();
+          let hrdBadge = '';
+          if (stVerif === 'disetujui' || stVerif === 'approved') {
+            hrdBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 shadow-2xs whitespace-nowrap">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#059669]"></i> Disetujui HRD
+              </span>
+            `;
+          } else if (stVerif === 'ditolak' || stVerif === 'rejected') {
+            hrdBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-[#DC2626] border border-red-200/80 shadow-2xs whitespace-nowrap">
+                <i data-lucide="x-circle" class="w-3.5 h-3.5 text-[#DC2626]"></i> Ditolak HRD
+              </span>
+            `;
+          } else {
+            hrdBadge = `
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-amber-200/80 shadow-2xs whitespace-nowrap">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-[#EA580C]"></i> Menunggu HRD
+              </span>
+            `;
+          }
+
+          const safeBuktiUrl = (item.buktiUrl && item.buktiUrl.length > 5 && item.buktiUrl !== '-') ? sanitizeMediaUrl(item.buktiUrl) : '';
+          const docLink = safeBuktiUrl ? `
+            <button type="button" onclick="previewPhotoModal('${escapeJsAttr(safeBuktiUrl)}', '${escapeJsAttr(item.statusText)}', '${escapeJsAttr(item.tanggal)}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200 hover:bg-blue-100 transition cursor-pointer" title="Lihat Lampiran Berkas">
+              <i data-lucide="paperclip" class="w-3 h-3"></i> Berkas
+            </button>
+          ` : '';
+
+          verificationBadge = docLink
+            ? `<div class="flex flex-col items-center gap-1">${hrdBadge}${docLink}</div>`
+            : hrdBadge;
         }
 
         const safeItemNama = escapeHtml(item.nama || '');
