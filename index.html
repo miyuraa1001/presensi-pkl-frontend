@@ -175,9 +175,9 @@
       display: none;
     }
 
-    /* Smooth Desktop Collapsible Sidebar & Mobile Navigation Drawer */
+    /* Smooth Desktop Collapsible Sidebar */
     #sidebar {
-      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
     }
     @media (min-width: 768px) {
       #sidebar.sidebar-collapsed {
@@ -190,37 +190,15 @@
         box-shadow: none !important;
       }
     }
-    @media (max-width: 767px) {
-      #sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        height: 100dvh;
-        width: 260px;
-        transform: translateX(-100%);
-        z-index: 60;
-      }
-      #sidebar.mobile-drawer-open {
-        display: flex !important;
-        transform: translateX(0);
-      }
-    }
   </style>
 </head>
 <body class="bg-[#F1F5F9] text-[#0F172A] antialiased min-h-screen flex flex-col md:flex-row overflow-x-hidden">
 
-  <!-- Mobile Sidebar Backdrop Overlay -->
-  <div id="mobile-sidebar-backdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden md:hidden transition-opacity"></div>
-
-  <!-- ==================== DESKTOP SIDEBAR & MOBILE DRAWER ==================== -->
+  <!-- ==================== DESKTOP SIDEBAR ==================== -->
   <aside id="sidebar" class="hidden md:flex md:sticky md:top-0 md:h-screen w-64 bg-[#0F1B35] text-white flex-shrink-0 flex-col justify-between p-4 z-40 shadow-xl overflow-hidden">
     <div class="w-56">
       <!-- Brand & Header -->
-      <div class="px-2 pt-2 pb-4 border-b border-slate-700/50 relative">
-        <button type="button" onclick="closeMobileSidebar()" class="md:hidden absolute top-1 right-0 w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer" aria-label="Tutup Menu">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+      <div class="px-2 pt-2 pb-4 border-b border-slate-700/50">
         <div class="flex flex-col items-center justify-center">
           <img src="Image/Logo-Daihatsu.png" alt="Daihatsu" class="w-36 h-auto object-contain">
         </div>
@@ -281,12 +259,17 @@
 
     <!-- TOPBAR / HEADER (Compact Corporate 68px, Mobile + Desktop) -->
     <header class="bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-3 sm:px-6 md:px-7 h-16 md:h-[68px] flex items-center justify-between sticky top-0 z-30 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
-      <!-- Left: Sidebar Toggle (Desktop + Mobile Drawer) & Menu Title -->
+      <!-- Left: Sidebar Toggle (Desktop Only), Mobile Daihatsu Logo & Menu Title -->
       <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1 mr-2">
-        <!-- Sidebar Toggle Button (Desktop Collapse / Mobile Drawer) -->
-        <button type="button" onclick="toggleDesktopSidebar()" id="btn-toggle-sidebar" class="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] hover:text-[#0F172A] transition active:scale-95 cursor-pointer flex-shrink-0 shadow-2xs" title="Tutup / Buka Sidebar" aria-label="Tutup atau Buka Sidebar">
+        <!-- Desktop Collapsible Sidebar Toggle Button (Hidden on Mobile because Mobile uses Bottom Navbar) -->
+        <button type="button" onclick="toggleDesktopSidebar()" id="btn-toggle-sidebar" class="hidden md:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-slate-50 text-[#475569] hover:text-[#0F172A] transition active:scale-95 cursor-pointer flex-shrink-0 shadow-2xs" title="Tutup Sidebar" aria-label="Tutup atau Buka Sidebar">
           <i id="icon-toggle-sidebar" data-lucide="panel-left-close" class="w-4 h-4"></i>
         </button>
+
+        <!-- Mobile Official Daihatsu Logo Emblem -->
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-white border border-slate-200/90 flex items-center justify-center md:hidden shadow-2xs flex-shrink-0 p-1">
+          <img src="Image/Logo-Daihatsu.png" alt="Astra Daihatsu" class="w-full h-full object-contain">
+        </div>
 
         <!-- Title & Subtitle Container -->
         <div class="min-w-0 flex-1">
