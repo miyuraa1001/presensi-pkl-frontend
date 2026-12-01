@@ -7971,11 +7971,11 @@
         if (item.status === 'Pending') {
           statusDisplay = `
             <div class="flex items-center gap-2">
-              <button onclick="handleApprovePermit('${safeIzinIdAttr}', 'Disetujui')" class="h-9 px-5 bg-[#059669] hover:bg-emerald-700 active:scale-95 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer">
+              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Disetujui', this)" class="h-9 px-5 bg-[#059669] hover:bg-emerald-700 active:scale-95 text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 <span>Setujui</span>
               </button>
-              <button onclick="handleApprovePermit('${safeIzinIdAttr}', 'Ditolak')" class="h-9 px-5 bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200/80 active:scale-95 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+              <button type="button" onclick="handleApprovePermit('${safeIzinIdAttr}', 'Ditolak', this)" class="h-9 px-5 bg-red-50 hover:bg-red-100 text-[#DC2626] border border-red-200/80 active:scale-95 rounded-full text-xs font-bold transition flex items-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
                 <span>Tolak</span>
               </button>
@@ -8067,38 +8067,95 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    async function handleApprovePermit(izinId, newStatus) {
+    async function handleApprovePermit(izinId, newStatus, btnEl) {
       let approvals = getInboxApprovals();
-      const idx = approvals.findIndex(a => a.izinId === izinId);
-      if (idx === -1) return;
+      const targetIdStr = String(izinId || '').trim();
+      const idx = approvals.findIndex(a => String(a.izinId || '').trim() === targetIdStr);
+      if (idx === -1) {
+        showAppToast("Data Tidak Ditemukan", "ID pengajuan tidak ditemukan. Memuat ulang data terbaru...", "warning");
+        syncDataFromDatabase(false);
+        return;
+      }
 
       const item = approvals[idx];
-      item.status = newStatus;
-      item.approvedBy = currentUser.nama;
-      item.approvedAt = new Date().toLocaleDateString('id-ID');
-      localStorage.setItem('pkl_inbox_approvals', JSON.stringify(approvals));
+      const sessionToken = getAuthSessionToken();
+      if (!sessionToken) {
+        showAppAlert("Sesi autentikasi Admin belum aktif atau sudah kedaluwarsa. Silakan login ulang sebagai HRD Admin agar persetujuan tersimpan ke database.", "Sesi Admin Diperlukan", "warning");
+        showLoginModal('admin');
+        return;
+      }
 
-      // Kirim sinkronisasi ke backend Google Apps Script via Vercel proxy
-      fetch('/api/presensi', {
-        method: 'POST',
-        mode: 'same-origin',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'approve_izin',
-          izinId: item.izinId,
-          nim: String(item.nim || '').trim(),
-          status: newStatus,
-          approvedBy: currentUser.nama,
-          sessionToken: getAuthSessionToken(),
-          directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
-        })
-      }).catch(err => console.warn('GAS approve sync error:', err));
+      const oldHtml = btnEl ? btnEl.innerHTML : '';
+      const parentWrap = btnEl ? btnEl.parentElement : null;
+      const siblingBtns = parentWrap ? Array.from(parentWrap.querySelectorAll('button')) : [];
+      siblingBtns.forEach(b => { b.disabled = true; });
+      if (btnEl) {
+        btnEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyimpan...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
 
-      renderInboxApprovals();
-      renderRekapTable();
-      renderDashboardStats();
-      showAppToast("Status Izin Diperbarui", `Pengajuan dari ${item.nama} telah diatur menjadi: ${newStatus}`, newStatus === 'Disetujui' ? 'success' : 'info');
+      try {
+        const res = await fetch('/api/presensi', {
+          method: 'POST',
+          mode: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'approve_izin',
+            izinId: targetIdStr,
+            nim: String(item.nim || '').trim(),
+            tanggal: item.tanggal || '',
+            status: newStatus,
+            approvedBy: currentUser.nama || 'HRD Admin',
+            sessionToken: sessionToken,
+            directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+          })
+        });
+
+        let result = null;
+        try { result = await res.json(); } catch (e) {}
+
+        if (res.status === 401 || (result && (result.code === 'UNAUTHORIZED' || String(result.message || '').toLowerCase().includes('akses ditolak')))) {
+          showAppAlert(
+            (result && result.message) || "Sesi login Admin sudah kedaluwarsa. Silakan login ulang sebagai HRD Admin lalu coba lagi.",
+            "Sesi Admin Kedaluwarsa",
+            "warning"
+          );
+          if (btnEl) btnEl.innerHTML = oldHtml;
+          siblingBtns.forEach(b => { b.disabled = false; });
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        if (!res.ok || !result || result.status !== 'success') {
+          showAppAlert(
+            (result && result.message) || `Gagal menyimpan status ke database (HTTP ${res.status}). Silakan coba lagi.`,
+            "Gagal Menyimpan Persetujuan",
+            "error"
+          );
+          if (btnEl) btnEl.innerHTML = oldHtml;
+          siblingBtns.forEach(b => { b.disabled = false; });
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+
+        // Hanya perbarui state lokal setelah database benar-benar mengonfirmasi sukses
+        item.status = newStatus;
+        item.approvedBy = currentUser.nama || 'HRD Admin';
+        item.approvedAt = new Date().toLocaleDateString('id-ID');
+        localStorage.setItem('pkl_inbox_approvals', JSON.stringify(approvals));
+
+        renderInboxApprovals();
+        renderRekapTable();
+        renderDashboardStats();
+        showAppToast("Status Izin Tersimpan", `Pengajuan dari ${item.nama} berhasil ${newStatus === 'Disetujui' ? 'disetujui' : 'ditolak'} dan tersimpan di database.`, newStatus === 'Disetujui' ? 'success' : 'info');
+      } catch (err) {
+        console.error('GAS approve sync error:', err);
+        showAppAlert("Gagal terhubung ke server untuk menyimpan persetujuan: " + err.message, "Koneksi Bermasalah", "error");
+        if (btnEl) btnEl.innerHTML = oldHtml;
+        siblingBtns.forEach(b => { b.disabled = false; });
+        if (window.lucide) lucide.createIcons();
+      }
     }
 
     // --- 13.4 FITUR LOGIN, REGISTRASI PESERTA & SWITCH ROLE ---
