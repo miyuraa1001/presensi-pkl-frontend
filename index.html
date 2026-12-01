@@ -350,82 +350,110 @@
         <!-- 4 Metric Cards (Dynamically computed from real logs: Student Stats vs HRD Admin Overview) -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
           <!-- Card 1: Total Hadir (Student) vs Total Siswa PKL (Admin) -->
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition">
-            <div class="flex items-center gap-2.5">
-              <div id="stat-icon-wrap-1" class="w-9 h-9 rounded-xl bg-blue-50 text-[#1d4ed8] flex items-center justify-center flex-shrink-0">
-                <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+          <div onclick="switchTab(currentUserRole === 'admin' ? 'presensi' : 'rekap')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-blue-200/80 transition relative overflow-hidden group cursor-pointer">
+            <div class="pointer-events-none absolute -bottom-7 -right-7 w-24 h-24 rounded-full bg-gradient-to-tl from-blue-100/90 via-blue-50/50 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="stat-icon-wrap-1" class="w-10 h-10 rounded-full bg-blue-50 text-[#1d4ed8] flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="stat-title-1" class="text-xs sm:text-[13px] font-bold text-slate-800 leading-tight truncate">Total Hadir</p>
+                    <p id="stat-sub-1" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Bulan Ini</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-blue-500 group-hover:translate-x-0.5 transition flex-shrink-0 mt-0.5"></i>
               </div>
-              <div class="min-w-0">
-                <p id="stat-title-1" class="text-xs font-bold text-slate-700 leading-tight truncate">Total Hadir</p>
-                <p id="stat-sub-1" class="text-[11px] text-slate-500 font-medium truncate">Bulan Ini</p>
+              <div class="flex items-baseline gap-1.5 mt-3.5">
+                <span class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums tracking-tight" id="stat-hadir">0</span>
+                <span id="stat-unit-1" class="text-xs font-semibold text-slate-500">Hari</span>
               </div>
-            </div>
-            <div class="flex items-baseline gap-1.5 mt-2.5">
-              <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="stat-hadir">0</span>
-              <span id="stat-unit-1" class="text-xs font-medium text-slate-500">Hari</span>
-            </div>
-            <div id="stat-footer-1" class="flex items-center gap-1 mt-1 text-[11px] font-semibold text-emerald-700 truncate">
-              <span>Presensi Valid Masuk</span>
+              <div id="stat-footer-1" class="flex items-center gap-1 mt-1.5 text-[11px] font-bold text-blue-600 truncate">
+                <span>Presensi Valid Masuk</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              </div>
             </div>
           </div>
 
           <!-- Card 2: Total Sakit (Student) vs Hadir Hari Ini (Admin) -->
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition">
-            <div class="flex items-center gap-2.5">
-              <div id="stat-icon-wrap-2" class="w-9 h-9 rounded-xl bg-red-50 text-[#dc2626] flex items-center justify-center flex-shrink-0">
-                <i data-lucide="stethoscope" class="w-4 h-4"></i>
+          <div onclick="switchTab('rekap')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-emerald-200/80 transition relative overflow-hidden group cursor-pointer">
+            <div class="pointer-events-none absolute -bottom-7 -right-7 w-24 h-24 rounded-full bg-gradient-to-tl from-emerald-100/90 via-emerald-50/50 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="stat-icon-wrap-2" class="w-10 h-10 rounded-full bg-red-50 text-[#dc2626] flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="stethoscope" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="stat-title-2" class="text-xs sm:text-[13px] font-bold text-slate-800 leading-tight truncate">Total Sakit</p>
+                    <p id="stat-sub-2" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Riwayat Sakit</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-emerald-500 group-hover:translate-x-0.5 transition flex-shrink-0 mt-0.5"></i>
               </div>
-              <div class="min-w-0">
-                <p id="stat-title-2" class="text-xs font-bold text-slate-700 leading-tight truncate">Total Sakit</p>
-                <p id="stat-sub-2" class="text-[11px] text-slate-500 font-medium truncate">Riwayat Sakit</p>
+              <div class="flex items-baseline gap-1.5 mt-3.5">
+                <span class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums tracking-tight" id="stat-sakit">0</span>
+                <span id="stat-unit-2" class="text-xs font-semibold text-slate-500">Hari</span>
               </div>
-            </div>
-            <div class="flex items-baseline gap-1.5 mt-2.5">
-              <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="stat-sakit">0</span>
-              <span id="stat-unit-2" class="text-xs font-medium text-slate-500">Hari</span>
-            </div>
-            <div id="stat-footer-2" class="flex items-center gap-1 mt-1 text-[11px] font-medium text-slate-500 truncate">
-              Pengajuan Terverifikasi
+              <div id="stat-footer-2" class="flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-slate-500 truncate">
+                <span>Pengajuan Terverifikasi</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              </div>
             </div>
           </div>
 
           <!-- Card 3: Total Izin (Student) vs Inbox Persetujuan (Admin) -->
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition">
-            <div class="flex items-center gap-2.5">
-              <div id="stat-icon-wrap-3" class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="file-text" class="w-4 h-4"></i>
+          <div onclick="switchTab('izin')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-200/80 transition relative overflow-hidden group cursor-pointer">
+            <div class="pointer-events-none absolute -bottom-7 -right-7 w-24 h-24 rounded-full bg-gradient-to-tl from-amber-100/90 via-orange-50/50 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="stat-icon-wrap-3" class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="stat-title-3" class="text-xs sm:text-[13px] font-bold text-slate-800 leading-tight truncate">Total Izin</p>
+                    <p id="stat-sub-3" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Dispensasi</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-amber-500 group-hover:translate-x-0.5 transition flex-shrink-0 mt-0.5"></i>
               </div>
-              <div class="min-w-0">
-                <p id="stat-title-3" class="text-xs font-bold text-slate-700 leading-tight truncate">Total Izin</p>
-                <p id="stat-sub-3" class="text-[11px] text-slate-500 font-medium truncate">Dispensasi</p>
+              <div class="flex items-baseline gap-1.5 mt-3.5">
+                <span class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums tracking-tight" id="stat-izin">0</span>
+                <span id="stat-unit-3" class="text-xs font-semibold text-slate-500">Hari</span>
               </div>
-            </div>
-            <div class="flex items-baseline gap-1.5 mt-2.5">
-              <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="stat-izin">0</span>
-              <span id="stat-unit-3" class="text-xs font-medium text-slate-500">Hari</span>
-            </div>
-            <div id="stat-footer-3" class="flex items-center gap-1 mt-1 text-[11px] font-medium text-slate-500 truncate">
-              Dispensasi Disetujui
+              <div id="stat-footer-3" class="flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-slate-500 truncate">
+                <span>Dispensasi Disetujui</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              </div>
             </div>
           </div>
 
           <!-- Card 4: Total Jam Kerja (Student) vs Cabang PKL (Admin) -->
-          <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-sm transition">
-            <div class="flex items-center gap-2.5">
-              <div id="stat-icon-wrap-4" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
-                <i data-lucide="clock" class="w-4 h-4"></i>
+          <div onclick="switchTab(currentUserRole === 'admin' ? 'pengaturan' : 'rekap')" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-indigo-200/80 transition relative overflow-hidden group cursor-pointer">
+            <div class="pointer-events-none absolute -bottom-7 -right-7 w-24 h-24 rounded-full bg-gradient-to-tl from-indigo-100/90 via-indigo-50/50 to-transparent"></div>
+            <div class="relative z-10">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div id="stat-icon-wrap-4" class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <p id="stat-title-4" class="text-xs sm:text-[13px] font-bold text-slate-800 leading-tight truncate">Total Jam Kerja</p>
+                    <p id="stat-sub-4" class="text-[11px] text-slate-500 font-medium truncate mt-0.5">Akumulasi</p>
+                  </div>
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-indigo-500 group-hover:translate-x-0.5 transition flex-shrink-0 mt-0.5"></i>
               </div>
-              <div class="min-w-0">
-                <p id="stat-title-4" class="text-xs font-bold text-slate-700 leading-tight truncate">Total Jam Kerja</p>
-                <p id="stat-sub-4" class="text-[11px] text-slate-500 font-medium truncate">Akumulasi</p>
+              <div class="flex items-baseline gap-1.5 mt-3.5">
+                <span class="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums tracking-tight" id="stat-jam">0</span>
+                <span id="stat-unit-4" class="text-xs font-semibold text-slate-500">Jam</span>
               </div>
-            </div>
-            <div class="flex items-baseline gap-1.5 mt-2.5">
-              <span class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums tracking-tight" id="stat-jam">0</span>
-              <span id="stat-unit-4" class="text-xs font-medium text-slate-500">Jam</span>
-            </div>
-            <div id="stat-footer-4" class="flex items-center gap-1 mt-1 text-[11px] font-medium text-slate-500 truncate">
-              Akumulasi 8 Jam/Shift
+              <div id="stat-footer-4" class="flex items-center gap-1 mt-1.5 text-[11px] font-semibold text-slate-500 truncate">
+                <span>Akumulasi 8 Jam/Shift</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 flex-shrink-0"></i>
+              </div>
             </div>
           </div>
         </div>
@@ -434,19 +462,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
           
           <!-- Box Status Lokasi (Geofencing Radar Map with Calibration) -->
-          <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
+          <div class="bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-4">
-                <div class="flex items-center gap-2">
-                  <div id="geofence-card-icon" class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
-                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div id="geofence-card-icon" class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
                   </div>
-                  <div>
-                    <h4 id="geofence-card-title" class="font-bold text-slate-900 text-sm">Status Geofencing Workshop</h4>
-                    <p id="geofence-card-sub" class="text-[11px] text-slate-500 app-branch-name">Astra Daihatsu Ahmad Yani</p>
+                  <div class="min-w-0">
+                    <h4 id="geofence-card-title" class="font-extrabold text-slate-900 text-sm truncate">Status Geofencing Workshop</h4>
+                    <p id="geofence-card-sub" class="text-[11px] text-slate-500 app-branch-name truncate">Astra Daihatsu Ahmad Yani</p>
                   </div>
                 </div>
-                <span id="radius-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 flex items-center gap-1.5">
+                <span id="radius-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center gap-1.5 whitespace-nowrap flex-shrink-0">
                   Dalam Area Bengkel
                   <i data-lucide="check" class="w-3.5 h-3.5"></i>
                 </span>
@@ -581,36 +609,33 @@
           </div>
 
           <!-- Box Riwayat Terkini Presensi PKL (Admin / HR View) -->
-          <div id="box-admin-recent-attendance" class="hidden bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3.5">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center flex-shrink-0">
-                    <i data-lucide="activity" class="w-4 h-4"></i>
+          <div id="box-admin-recent-attendance" class="hidden bg-white p-5 md:p-6 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+            <div class="flex-1 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0">
+                    <i data-lucide="activity" class="w-5 h-5"></i>
                   </div>
-                  <div>
-                    <h4 class="font-extrabold text-slate-900 text-sm">Riwayat Terkini Presensi PKL</h4>
-                    <p class="text-[10px] text-slate-400">Aktivitas kehadiran siswa PKL hari ini</p>
+                  <div class="min-w-0">
+                    <h4 class="font-extrabold text-slate-900 text-sm truncate">Riwayat Terkini Presensi PKL</h4>
+                    <p class="text-[11px] text-slate-500 truncate">Aktivitas kehadiran siswa PKL hari ini</p>
                   </div>
                 </div>
-                <span id="admin-today-badge" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
-                  0 Hadir Hari Ini
-                </span>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                  <span id="admin-today-badge" class="hidden px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                    0 Hadir
+                  </span>
+                  <button type="button" onclick="switchTab('rekap')" class="px-3.5 py-1.5 rounded-full bg-slate-50 hover:bg-blue-50 text-blue-600 border border-slate-200/90 hover:border-blue-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer whitespace-nowrap active:scale-95">
+                    <span>Lihat Semua</span>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
               </div>
 
               <!-- List Feed Riwayat Terkini Siswa -->
-              <div class="space-y-2 max-h-[230px] overflow-y-auto pr-1" id="admin-recent-list">
+              <div class="flex-1 space-y-2 max-h-[250px] overflow-y-auto pr-1 flex flex-col justify-center" id="admin-recent-list">
                 <!-- Dynamically populated entries -->
               </div>
-            </div>
-
-            <!-- Footer Shortcut -->
-            <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center text-xs">
-              <span class="text-[11px] text-slate-400">Sinkronisasi Geofencing Astra Daihatsu</span>
-              <button onclick="switchTab('rekap')" class="font-bold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer">
-                <span>Lihat Semua Rekap</span>
-                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-              </button>
             </div>
           </div>
         </div>
@@ -5355,9 +5380,9 @@
         if (sub1) sub1.innerText = "(Database Master)";
         if (val1) val1.innerText = totalInterns;
         if (unit1) unit1.innerText = "Peserta";
-        if (foot1) foot1.innerHTML = `<span class="text-blue-600 font-bold">Terdaftar di Master PKL</span>`;
+        if (foot1) foot1.innerHTML = `<span class="text-blue-600 font-bold">Terdaftar di Master PKL</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-blue-500 flex-shrink-0"></i>`;
         if (iconWrap1) {
-          iconWrap1.className = "w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0";
+          iconWrap1.className = "w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0";
           iconWrap1.innerHTML = `<i data-lucide="users" class="w-5 h-5"></i>`;
         }
 
@@ -5372,9 +5397,9 @@
         if (sub2) sub2.innerText = "(Presensi Masuk)";
         if (val2) val2.innerText = todayHadir;
         if (unit2) unit2.innerText = "Siswa";
-        if (foot2) foot2.innerHTML = `<span class="text-emerald-600 font-bold">Clock IN Terverifikasi</span>`;
+        if (foot2) foot2.innerHTML = `<span class="text-emerald-600 font-bold">Clock IN Terverifikasi</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-emerald-500 flex-shrink-0"></i>`;
         if (iconWrap2) {
-          iconWrap2.className = "w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0";
+          iconWrap2.className = "w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0";
           iconWrap2.innerHTML = `<i data-lucide="user-check" class="w-5 h-5"></i>`;
         }
 
@@ -5390,10 +5415,10 @@
         if (val3) val3.innerText = pendingApprovals;
         if (unit3) unit3.innerText = "Pengajuan";
         if (foot3) foot3.innerHTML = pendingApprovals > 0 
-          ? `<span class="text-amber-600 font-bold">Perlu Review HRD</span>` 
-          : `<span class="text-slate-400 font-semibold">Semua Telah Diproses</span>`;
+          ? `<span class="text-amber-600 font-bold">Perlu Review HRD</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-amber-500 flex-shrink-0"></i>` 
+          : `<span class="text-slate-400 font-semibold">Semua Telah Diproses</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>`;
         if (iconWrap3) {
-          iconWrap3.className = "w-10 h-10 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center flex-shrink-0";
+          iconWrap3.className = "w-10 h-10 rounded-full bg-orange-50 text-orange-500 flex items-center justify-center flex-shrink-0";
           iconWrap3.innerHTML = `<i data-lucide="inbox" class="w-5 h-5"></i>`;
         }
 
@@ -5408,9 +5433,9 @@
         if (sub4) sub4.innerText = "(Multi-Cabang PKL)";
         if (val4) val4.innerText = totalBranches;
         if (unit4) unit4.innerText = "Cabang";
-        if (foot4) foot4.innerHTML = `<span class="text-indigo-600 font-semibold">Astra Daihatsu Lampung</span>`;
+        if (foot4) foot4.innerHTML = `<span class="text-indigo-600 font-bold">Astra Daihatsu Lampung</span><i data-lucide="chevron-right" class="w-3.5 h-3.5 text-indigo-500 flex-shrink-0"></i>`;
         if (iconWrap4) {
-          iconWrap4.className = "w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0";
+          iconWrap4.className = "w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0";
           iconWrap4.innerHTML = `<i data-lucide="building-2" class="w-5 h-5"></i>`;
         }
 
@@ -7499,10 +7524,15 @@
 
       if (todayLogs.length === 0) {
         container.innerHTML = `
-          <div class="py-8 text-center text-slate-400">
-            <i data-lucide="clock" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
-            <p class="text-xs font-bold text-slate-600">Belum Ada Presensi Hari Ini</p>
-            <p class="text-[10px] text-slate-400">Presensi anak PKL yang masuk hari ini akan tampil live di sini.</p>
+          <div class="py-6 px-4 text-center flex flex-col items-center justify-center">
+            <div class="relative w-16 h-16 mb-3 flex items-center justify-center">
+              <div class="absolute inset-0 bg-blue-50/90 rounded-full scale-110"></div>
+              <div class="relative w-12 h-12 rounded-2xl bg-white border border-blue-100 shadow-xs flex items-center justify-center text-blue-500">
+                <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+              </div>
+            </div>
+            <p class="text-sm font-extrabold text-slate-800">Belum Ada Presensi Hari Ini</p>
+            <p class="text-xs text-slate-400 mt-1 max-w-xs">Aktivitas kehadiran akan muncul setelah siswa melakukan presensi.</p>
           </div>
         `;
         if (window.lucide) lucide.createIcons();
