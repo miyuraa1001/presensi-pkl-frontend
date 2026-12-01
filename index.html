@@ -1035,38 +1035,41 @@
           </div>
         </div>
 
-        <!-- Focused Single-Student Banner (Muncul saat Admin klik 'Lihat Rekap Presensi' per siswa) -->
-        <div id="rekap-student-focus-banner" class="hidden bg-blue-50/90 border border-blue-200 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0 shadow-xs" id="rekap-focus-avatar">S</div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white">Rekap 1 Siswa</span>
-                <h4 id="rekap-focus-name" class="font-extrabold text-slate-900 text-sm truncate">-</h4>
-              </div>
-              <p id="rekap-focus-meta" class="text-[11px] text-slate-600 truncate mt-0.5">-</p>
+        <!-- Focused Single-Student Card (Muncul saat Admin memilih 1 siswa) -->
+        <div id="rekap-student-focus-banner" class="hidden bg-white border border-blue-200/90 rounded-2xl p-3.5 sm:p-4 shadow-xs flex items-center gap-3 no-print">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center flex-shrink-0 shadow-xs" id="rekap-focus-avatar">S</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600 text-white">Rekap 1 Siswa</span>
+              <h4 id="rekap-focus-name" class="font-extrabold text-slate-900 text-sm truncate">-</h4>
             </div>
+            <p id="rekap-focus-meta" class="text-[11px] text-slate-600 truncate mt-0.5">-</p>
           </div>
-          <button type="button" onclick="resetRekapStudentFilter()" class="h-9 px-3.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer flex-shrink-0 whitespace-nowrap">
-            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-            <span>Lihat Semua Siswa</span>
-          </button>
         </div>
 
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:pb-3 lg:border-b lg:border-slate-200">
-          <div class="hidden md:block">
-            <h3 id="rekap-page-heading" class="font-extrabold text-slate-900 text-lg">Rekapitulasi Kehadiran</h3>
-            <p id="rekap-page-subheading" class="text-xs text-slate-500">Daftar kehadiran &amp; perizinan PKL teknisi bengkel</p>
+        <!-- Filter & Ringkasan Card (Putih bersih, kontras dari latar belakang) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4">
+          <!-- Baris 1: Judul & Tombol Download Rekap (Khusus Admin) -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100 no-print">
+            <div class="min-w-0">
+              <h3 id="rekap-page-heading" class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight truncate">Rekapitulasi Kehadiran</h3>
+              <p id="rekap-page-subheading" class="text-xs text-slate-500 mt-0.5 truncate">Daftar kehadiran &amp; perizinan PKL teknisi bengkel</p>
+            </div>
+            <button onclick="exportRekapPDF()" id="btn-export-pdf" class="hidden w-full sm:w-auto h-10 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm shadow-blue-600/20 transition cursor-pointer whitespace-nowrap flex-shrink-0">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Download Rekap</span>
+            </button>
           </div>
-          <!-- Filter Bulan, Tahun, Siswa (Admin), Kategori & Tombol Download Rekap (Khusus Admin) -->
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 w-full lg:w-auto no-print">
-            <div id="rekap-filter-siswa-wrap" class="hidden col-span-2 sm:col-span-1 sm:w-44">
-              <select id="rekap-filter-siswa" onchange="handleRekapSiswaFilterChange(this.value)" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+
+          <!-- Baris 2: Dropdown Filter Lega Tanpa Terpotong -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 no-print">
+            <div id="rekap-filter-siswa-wrap" class="hidden col-span-2 lg:col-span-1">
+              <select id="rekap-filter-siswa" onchange="handleRekapSiswaFilterChange(this.value)" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 <option value="ALL">Semua Siswa PKL</option>
               </select>
             </div>
-            <div class="sm:w-32">
-              <select id="rekap-filter-bulan" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <div>
+              <select id="rekap-filter-bulan" onchange="renderRekapTable()" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 <option value="ALL">Semua Bulan</option>
                 <option value="01">Januari</option>
                 <option value="02">Februari</option>
@@ -1082,69 +1085,65 @@
                 <option value="12">Desember</option>
               </select>
             </div>
-            <div class="sm:w-28">
-              <select id="rekap-filter-tahun" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <div>
+              <select id="rekap-filter-tahun" onchange="renderRekapTable()" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 <option value="ALL">Semua Tahun</option>
                 <option value="2025">2025</option>
                 <option value="2026">2026</option>
                 <option value="2027">2027</option>
               </select>
             </div>
-            <div class="col-span-2 sm:col-span-1 sm:w-36">
-              <select id="rekap-filter-kategori" onchange="renderRekapTable()" class="h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <div class="col-span-2 lg:col-span-1">
+              <select id="rekap-filter-kategori" onchange="renderRekapTable()" class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 shadow-2xs focus:ring-2 focus:ring-blue-500 cursor-pointer">
                 <option value="ALL">Semua Kategori</option>
                 <option value="Hadir">Hadir Saja</option>
                 <option value="Sakit">Sakit Saja</option>
                 <option value="Izin">Izin Saja</option>
               </select>
             </div>
-            <button onclick="exportRekapPDF()" id="btn-export-pdf" class="hidden col-span-2 sm:col-span-1 h-10 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>Download Rekap</span>
-            </button>
           </div>
-        </div>
 
-        <!-- Rekap Quick Metric Pills (Compact Grid) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-          <!-- Hadir -->
-          <div class="bg-emerald-50/80 border border-emerald-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-              <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[10px] text-emerald-800 font-bold leading-none">Hadir</p>
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate" id="rekap-metric-hadir">0 Hari</p>
+          <!-- Baris 3: Rekap Quick Metric Pills -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1">
+            <!-- Hadir -->
+            <div class="bg-emerald-50/80 border border-emerald-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                <i data-lucide="check" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] text-emerald-800 font-bold leading-none">Hadir</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate tabular-nums" id="rekap-metric-hadir">0 Hari</p>
+              </div>
             </div>
-          </div>
-          <!-- Sakit -->
-          <div class="bg-red-50/80 border border-red-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-red-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-              <i data-lucide="activity" class="w-3.5 h-3.5"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[10px] text-red-800 font-bold leading-none">Sakit</p>
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate" id="rekap-metric-sakit">0 Hari</p>
+            <!-- Sakit -->
+            <div class="bg-red-50/80 border border-red-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-red-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                <i data-lucide="activity" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] text-red-800 font-bold leading-none">Sakit</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate tabular-nums" id="rekap-metric-sakit">0 Hari</p>
+              </div>
             </div>
-          </div>
-          <!-- Izin -->
-          <div class="bg-amber-50/80 border border-amber-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[10px] text-amber-800 font-bold leading-none">Izin</p>
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate" id="rekap-metric-izin">0 Hari</p>
+            <!-- Izin -->
+            <div class="bg-amber-50/80 border border-amber-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                <i data-lucide="file-text" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] text-amber-800 font-bold leading-none">Izin</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate tabular-nums" id="rekap-metric-izin">0 Hari</p>
+              </div>
             </div>
-          </div>
-          <!-- Jam Kerja -->
-          <div class="bg-blue-50/80 border border-blue-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-blue-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-            </span>
-            <div class="min-w-0">
-              <p class="text-[10px] text-blue-800 font-bold leading-none">Jam Kerja</p>
-              <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 truncate" id="rekap-metric-jam">0 Jam</p>
+            <!-- Jam Kerja -->
+            <div class="bg-blue-50/80 border border-blue-100 p-2.5 sm:p-3 rounded-xl flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-blue-500 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+                <i data-lucide="clock" class="w-4 h-4"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] text-blue-800 font-bold leading-none">Jam Kerja</p>
+                <p class="text-xs sm:text-sm font-extrabold text-slate-900 mt-1 truncate tabular-nums" id="rekap-metric-jam">0 Jam</p>
+              </div>
             </div>
           </div>
         </div>
