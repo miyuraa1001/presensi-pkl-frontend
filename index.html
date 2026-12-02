@@ -3623,6 +3623,14 @@
                   currentUser.username = matchedStudent.username || currentUser.username;
                   currentUser.instansi = matchedStudent.instansi || currentUser.instansi;
                   currentUser.jurusan = matchedStudent.jurusan || currentUser.jurusan;
+                  if (matchedStudent.phone && matchedStudent.phone !== '-') {
+                    currentUser.phone = String(matchedStudent.phone).trim();
+                    localStorage.setItem('pkl_phone', currentUser.phone);
+                  }
+                  if (matchedStudent.email && matchedStudent.email !== '-') {
+                    currentUser.email = String(matchedStudent.email).trim();
+                    localStorage.setItem('pkl_email', currentUser.email);
+                  }
                   if (matchedStudent.cabang) {
                     currentUser.cabang = matchedStudent.cabang;
                     localStorage.setItem('pkl_user_cabang', matchedStudent.cabang);
@@ -6901,6 +6909,7 @@
         fetch(targetApi, {
           method: 'POST',
           mode: isProxy ? 'same-origin' : 'no-cors',
+          cache: 'no-store',
           headers: { 'Content-Type': isProxy ? 'application/json' : 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'update_profil',
@@ -6918,15 +6927,18 @@
             instansi: currentUser.instansi,
             jurusan: currentUser.jurusan,
             fotoBase64: currentUser.foto || '',
-            sessionToken: getAuthSessionToken(),
             directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
           })
         }).then(async res => {
           if (isProxy) {
-            const resData = await res.json();
-            if (resData && resData.status === 'success') {
+            let resData = null;
+            try { resData = await res.json(); } catch (e) {}
+            if (res.ok && resData && resData.status === 'success') {
               console.log("GAS Profil Sync Success:", resData.message);
               syncDataFromDatabase(false);
+            } else {
+              console.warn("GAS Profil Sync Failed:", resData);
+              showAppToast("Sinkronisasi Database Gagal", (resData && resData.message) || "Pastikan Anda sudah login dengan sesi aktif & Code.gs terbaru sudah di-deploy.", "warning");
             }
           }
         }).catch(err => console.warn('GAS profile sync error:', err));
@@ -8975,6 +8987,11 @@
             localStorage.setItem('pkl_admin_phone', currentUser.phone);
             localStorage.setItem('pkl_admin_email', currentUser.email);
             localStorage.setItem('pkl_admin_role_akses', currentUser.roleAkses);
+          } else {
+            currentUser.phone = (u.phone && u.phone !== '-') ? String(u.phone).trim() : '-';
+            currentUser.email = (u.email && u.email !== '-') ? String(u.email).trim() : '-';
+            localStorage.setItem('pkl_phone', currentUser.phone);
+            localStorage.setItem('pkl_email', currentUser.email);
           }
 
           if (u.avatar && u.avatar !== '-' && u.avatar.startsWith('http')) {
