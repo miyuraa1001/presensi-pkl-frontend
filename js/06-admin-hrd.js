@@ -1374,7 +1374,21 @@
       const approvals = getInboxApprovals();
       const now = new Date();
       const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const isSunday = (now.getDay() === 0);
       const isSaturday = (now.getDay() === 6);
+      if (isSunday) {
+        if (countBadge) {
+          countBadge.innerText = "Libur";
+          countBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80";
+        }
+        container.innerHTML = `
+          <div class="py-6 px-4 text-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <p class="text-xs font-bold text-[#059669]">Hari Minggu — Libur Operasional</p>
+            <p class="text-[11px] text-[#64748B] mt-0.5">Pengingat presensi harian dinonaktifkan otomatis di hari Minggu.</p>
+          </div>
+        `;
+        return;
+      }
       const nowMins = now.getHours() * 60 + now.getMinutes();
       // Pengingat pulang muncul otomatis 30 menit setelah jam pulang: Senin-Jumat 16:30, Sabtu 12:30
       const overdueOutThreshold = isSaturday ? (12 * 60 + 30) : (16 * 60 + 30);
