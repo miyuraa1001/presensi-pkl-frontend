@@ -8279,8 +8279,8 @@
     }
 
     // --- 13.3B PENGINGAT PRESENSI HARI INI & TEMPLATE WHATSAPP OTOMATIS (ADMIN HRD) ---
-    const DEFAULT_WA_TPL_IN = "Halo {nama} (NIM: {nim}), pengingat dari HRD {cabang}: Anda tercatat belum melakukan presensi masuk (Clock IN) pada hari ini ({tanggal}). Mohon segera melakukan presensi melalui aplikasi Presensi PKL. Terima kasih.";
-    const DEFAULT_WA_TPL_OUT = "Halo {nama} (NIM: {nim}), pengingat dari HRD {cabang}: Anda tercatat sudah Clock IN pukul {jam_masuk} WIB namun belum melakukan presensi pulang (Clock OUT) pada hari ini ({tanggal}). Mohon segera melakukan Clock OUT sebelum meninggalkan area bengkel. Terima kasih.";
+    const DEFAULT_WA_TPL_IN = "Halo *{nama}* 👋\n\nIni pengingat presensi dari *HRD {cabang}*.\nHari ini (*{tanggal}*), Anda tercatat *belum melakukan Presensi Masuk (Clock IN)*.\n\nMohon segera melakukan presensi melalui aplikasi *Presensi PKL* di link berikut:\n🔗 {link}\n\n_(Jika aplikasi belum terpasang di HP, buka link di atas lalu pilih \"Tambahkan ke Layar Utama\" / Install Aplikasi)_\n\nTerima kasih atas perhatiannya 🙏";
+    const DEFAULT_WA_TPL_OUT = "Halo *{nama}* 👋\n\nIni pengingat presensi dari *HRD {cabang}*.\nHari ini (*{tanggal}*), Anda sudah Presensi Masuk pukul *{jam_masuk} WIB*, namun tercatat *belum melakukan Presensi Pulang (Clock OUT)*.\n\nMohon segera melakukan presensi pulang melalui aplikasi *Presensi PKL* di link berikut:\n🔗 {link}\n\nTerima kasih atas kerja samanya hari ini 🙏";
 
     function getWaReminderTemplates() {
       let tplIn = DEFAULT_WA_TPL_IN;
@@ -8335,13 +8335,17 @@
       const now = new Date();
       const tglIndo = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : { name: 'Astra Daihatsu Ahmad Yani' };
+      const appLink = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? window.location.origin
+        : 'https://presensi-pkl-frontend.vercel.app';
 
       return rawTpl
         .replace(/\{nama\}/gi, studentObj.nama || 'Peserta PKL')
         .replace(/\{nim\}/gi, studentObj.nim || '-')
         .replace(/\{cabang\}/gi, activeBranch.name || 'Astra Daihatsu')
         .replace(/\{tanggal\}/gi, tglIndo)
-        .replace(/\{jam_masuk\}/gi, jamMasukStr || '-');
+        .replace(/\{jam_masuk\}/gi, jamMasukStr || '-')
+        .replace(/\{link\}/gi, appLink);
     }
 
     function formatWaPhone(rawPhone) {
@@ -8391,6 +8395,9 @@
 
       const msgText = buildWaReminderMessage(student, reminderType, jamMasukStr);
       const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : { name: 'Astra Daihatsu Ahmad Yani' };
+      const appLink = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? window.location.origin
+        : '';
       const oldHtml = btnEl ? btnEl.innerHTML : '';
       if (btnEl) {
         btnEl.disabled = true;
@@ -8411,6 +8418,7 @@
             toEmail: targetEmail,
             reminderType: reminderType,
             message: msgText,
+            appUrl: appLink,
             cabang: activeBranch.name || 'Astra Daihatsu',
             sessionToken: sessionToken,
             directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
