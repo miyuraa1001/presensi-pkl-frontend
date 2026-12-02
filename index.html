@@ -1359,7 +1359,7 @@
               <p class="text-slate-700 font-medium">Mengetahui,</p>
               <p class="text-slate-700 font-semibold">HRD / Personalia</p>
               <div class="h-20"></div>
-              <p class="font-bold text-slate-900 underline" id="print-sign-hrd">Indah Pratiwi</p>
+              <p class="font-bold text-slate-900 underline" id="print-sign-hrd">HRD / Personalia</p>
             </div>
           </div>
         </div>
@@ -1801,11 +1801,11 @@
               </div>
               <div>
                 <label id="edit-profile-lbl-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">No. WhatsApp / Kontak</label>
-                <input type="text" id="cfg-phone" placeholder="Contoh: 0811-9876-1234" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
+                <input type="text" id="cfg-phone" placeholder="Contoh: 081234567890" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
               </div>
               <div>
                 <label id="edit-profile-lbl-email" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Alamat Email</label>
-                <input type="email" id="cfg-email" placeholder="Contoh: indah.pratiwi@daihatsu.astra.co.id" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
+                <input type="email" id="cfg-email" placeholder="Contoh: contoh@email.com" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
               </div>
             </div>
 
@@ -2372,14 +2372,14 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">NIM / NISN Peserta *</label>
             <div class="relative">
-              <input type="text" id="reg-nim" required placeholder="Contoh: 654553" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
+              <input type="text" id="reg-nim" required placeholder="Contoh: 123456" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
               <i data-lucide="badge-id" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
             </div>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Username Akun *</label>
             <div class="relative">
-              <input type="text" id="reg-username" required placeholder="Contoh: Sunoo" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
+              <input type="text" id="reg-username" required placeholder="Contoh: nama_siswa" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
               <i data-lucide="at-sign" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
             </div>
           </div>
@@ -2389,7 +2389,7 @@
         <div>
           <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
           <div class="relative">
-            <input type="text" id="reg-nama" required placeholder="Contoh: Sunoo" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="reg-nama" required placeholder="Contoh: Nama Lengkap Siswa" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
             <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
           </div>
         </div>
@@ -3258,30 +3258,30 @@
 
     let currentUser = {
       nama: (currentUserRole === 'admin')
-        ? (localStorage.getItem('pkl_admin_nama') || 'Indah Pratiwi')
-        : ((localStorage.getItem('pkl_nama') && localStorage.getItem('pkl_nama') !== 'Andi Pratama') ? localStorage.getItem('pkl_nama') : 'Sunoo'),
+        ? (localStorage.getItem('pkl_admin_nama') || 'Admin HRD')
+        : (localStorage.getItem('pkl_nama') || 'Peserta PKL'),
       nim: (currentUserRole === 'admin')
-        ? (localStorage.getItem('pkl_nim') || '14325')
-        : ((localStorage.getItem('pkl_nim') && localStorage.getItem('pkl_nim') !== '12345678') ? localStorage.getItem('pkl_nim') : '654553'),
-      username: localStorage.getItem('pkl_username') || ((currentUserRole === 'admin') ? 'Indah Pratiwi' : 'Sunoo'),
+        ? (localStorage.getItem('pkl_nim') || 'ADM-001')
+        : (localStorage.getItem('pkl_nim') || '-'),
+      username: localStorage.getItem('pkl_username') || ((currentUserRole === 'admin') ? 'admin' : 'peserta'),
       cabang: initialBranchKey,
       instansi: (currentUserRole === 'admin')
         ? 'PT. Astra International Tbk - Daihatsu'
-        : (localStorage.getItem('pkl_instansi') || 'SMKN 2 Bandar Lampung'),
+        : (localStorage.getItem('pkl_instansi') || '-'),
       jurusan: (currentUserRole === 'admin')
         ? (localStorage.getItem('pkl_admin_jabatan') || 'HRD & Personalia (PIC PKL)')
-        : (localStorage.getItem('pkl_jurusan') || 'Teknik Kendaraan Ringan (TKR)'),
+        : (localStorage.getItem('pkl_jurusan') || '-'),
       jabatan: (currentUserRole === 'admin')
         ? (localStorage.getItem('pkl_admin_jabatan') || 'HRD & Personalia (PIC PKL)')
         : 'Siswa PKL Teknisi',
       divisi: (currentUserRole === 'admin')
         ? (localStorage.getItem('pkl_admin_divisi') || 'Human Capital & General Affair')
-        : (localStorage.getItem('pkl_jurusan') || 'Teknik Kendaraan Ringan (TKR)'),
+        : (localStorage.getItem('pkl_jurusan') || '-'),
       phone: (currentUserRole === 'admin')
-        ? (localStorage.getItem('pkl_admin_phone') || '0811-9876-1234')
+        ? (localStorage.getItem('pkl_admin_phone') || '-')
         : (localStorage.getItem('pkl_phone') || '-'),
       email: (currentUserRole === 'admin')
-        ? (localStorage.getItem('pkl_admin_email') || 'indah.pratiwi@daihatsu.astra.co.id')
+        ? (localStorage.getItem('pkl_admin_email') || '-')
         : (localStorage.getItem('pkl_email') || '-'),
       roleAkses: (currentUserRole === 'admin')
         ? (localStorage.getItem('pkl_admin_role_akses') || 'Super Admin')
@@ -3422,41 +3422,8 @@
       showAppToast("Cabang Workshop Diubah", `Titik pusat presensi disesuaikan ke ${branch.name}`, "info");
     }
 
-    // --- DATA INDUK SISWA PKL (MASTER DATA REAL DARI SPREADSHEET ASTRA DAIHATSU) ---
-    const DEFAULT_STUDENTS = [
-      {
-        nim: '654553',
-        nama: 'Sunoo',
-        username: 'Sunoo',
-        cabang: 'Ahmad Yani',
-        instansi: 'SMKN 2 Bandar Lampung',
-        jurusan: 'Teknik Kendaraan Ringan (TKR)',
-        phone: '0812-7890-3344',
-        status: 'Aktif',
-        statusRole: 'Anak PKL',
-        todayStatus: 'Belum Presensi',
-        todayIn: '-',
-        todayOut: '-',
-        todayJarak: null,
-        avatar: ''
-      },
-      {
-        nim: '14325',
-        nama: 'Indah Pratiwi',
-        username: 'Indah Pratiwi',
-        cabang: 'Ahmad Yani',
-        instansi: 'PT. Astra International Tbk - Daihatsu',
-        jurusan: 'HRD',
-        phone: '0811-9876-1234',
-        status: 'Aktif',
-        statusRole: 'Admin',
-        todayStatus: 'Admin / HRD',
-        todayIn: '-',
-        todayOut: '-',
-        todayJarak: null,
-        avatar: ''
-      }
-    ];
+    // --- DATA INDUK SISWA PKL (MURNI DIAMBIL DARI SPREADSHEET MASTER_PKL, TANPA DATA DUMMY) ---
+    const DEFAULT_STUDENTS = [];
 
     function getStudentsList() {
       const stored = localStorage.getItem('pkl_students_list');
@@ -4026,9 +3993,9 @@
         }
 
         if (localStorage.getItem('pkl_nama') === 'Budi Santoso' || localStorage.getItem('pkl_nama') === 'Andi Pratama') {
-          localStorage.setItem('pkl_nama', 'Sunoo');
-          localStorage.setItem('pkl_nim', '654553');
-          localStorage.setItem('pkl_username', 'Sunoo');
+          localStorage.removeItem('pkl_nama');
+          localStorage.removeItem('pkl_nim');
+          localStorage.removeItem('pkl_username');
         }
       } catch(e) {}
 
@@ -4307,8 +4274,8 @@
         if (infoInstansi) infoInstansi.innerText = currentUser.divisi || 'Human Capital & General Affair';
         if (infoJurusan) infoJurusan.innerText = currentUser.jabatan || 'HRD & Personalia (PIC PKL)';
         if (infoCabang) infoCabang.innerText = currentUser.cabang || 'Semua Cabang (Pusat)';
-        if (infoPhone) infoPhone.innerText = (currentUser.phone && currentUser.phone !== '-') ? currentUser.phone : '0811-9876-1234';
-        if (infoEmail) infoEmail.innerText = (currentUser.email && currentUser.email !== '-') ? currentUser.email : 'indah.pratiwi@daihatsu.astra.co.id';
+        if (infoPhone) infoPhone.innerText = (currentUser.phone && currentUser.phone !== '-') ? currentUser.phone : '-';
+        if (infoEmail) infoEmail.innerText = (currentUser.email && currentUser.email !== '-') ? currentUser.email : '-';
       } else {
         if (infoInstansi) infoInstansi.innerText = currentUser.instansi || '-';
         if (infoJurusan) infoJurusan.innerText = currentUser.jurusan || '-';
@@ -5529,7 +5496,7 @@
       if (isAdm) {
         // --- A. METRIK DASHBOARD KHUSUS HRD / ADMIN ---
         // 1. Total Siswa PKL Terdaftar (Tanpa Akun Admin)
-        const internStudents = studentsList.filter(s => s.statusRole !== 'Admin' && s.nim !== '14325');
+        const internStudents = studentsList.filter(s => String(s.statusRole || '').toLowerCase() !== 'admin');
         const totalInterns = internStudents.length > 0 ? internStudents.length : studentsList.length;
 
         // 2. Jumlah Siswa Hadir Hari Ini (Clock IN pada hari ini)
@@ -7396,7 +7363,7 @@
           columnStyles: colStyles
         });
 
-        // 5. BLOK TANDA TANGAN (Hanya 2 Pihak: Kepala Bengkel & HRD Indah Pratiwi tanpa NPK)
+        // 5. BLOK TANDA TANGAN (Hanya 2 Pihak: Kepala Bengkel & HRD tanpa NPK)
         let signY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : tableStartY + 20) + 12;
         if (signY + 38 > pageH - 12) {
           doc.addPage();
@@ -7405,7 +7372,7 @@
 
         const nowPrint = new Date();
         const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
-        const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'Indah Pratiwi';
+        const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'HRD / Personalia';
 
         const leftSignX = marginX + 38;
         const rightSignX = pageW - marginX - 38;
@@ -7421,7 +7388,7 @@
         doc.setFont('helvetica', 'normal');
         doc.text('( ________________________ )', leftSignX, signY + 27, { align: 'center' });
 
-        // Kanan: HRD (Indah Pratiwi, tanpa NPK)
+        // Kanan: HRD (tanpa NPK, nama diambil dari akun Admin yang sedang login)
         doc.setFont('helvetica', 'normal');
         doc.text(`Bandar Lampung, ${printDateStr}`, rightSignX, signY, { align: 'center' });
         doc.setFont('helvetica', 'bold');
@@ -7465,17 +7432,17 @@
 
       // 1. Sinkronisasi Data Identitas Pengguna & Cabang
       if (isAdm) {
-        currentUser.nama = localStorage.getItem('pkl_admin_nama') || 'Indah Pratiwi';
-        currentUser.nim = localStorage.getItem('pkl_nim') || '14325';
-        currentUser.username = localStorage.getItem('pkl_username') || 'Indah Pratiwi';
+        currentUser.nama = localStorage.getItem('pkl_admin_nama') || 'Admin HRD';
+        currentUser.nim = localStorage.getItem('pkl_nim') || 'ADM-001';
+        currentUser.username = localStorage.getItem('pkl_username') || 'admin';
         currentUser.instansi = 'PT. Astra International Tbk - Daihatsu';
         currentUser.jurusan = 'HRD';
       } else {
-        currentUser.nama = (localStorage.getItem('pkl_nama') && localStorage.getItem('pkl_nama') !== 'Andi Pratama') ? localStorage.getItem('pkl_nama') : 'Sunoo';
-        currentUser.nim = (localStorage.getItem('pkl_nim') && localStorage.getItem('pkl_nim') !== '12345678') ? localStorage.getItem('pkl_nim') : '654553';
+        currentUser.nama = localStorage.getItem('pkl_nama') || 'Peserta PKL';
+        currentUser.nim = localStorage.getItem('pkl_nim') || '-';
         currentUser.username = localStorage.getItem('pkl_username') || currentUser.nama;
-        currentUser.instansi = localStorage.getItem('pkl_instansi') || 'SMKN 2 Bandar Lampung';
-        currentUser.jurusan = localStorage.getItem('pkl_jurusan') || 'Teknik Kendaraan Ringan (TKR)';
+        currentUser.instansi = localStorage.getItem('pkl_instansi') || '-';
+        currentUser.jurusan = localStorage.getItem('pkl_jurusan') || '-';
       }
       currentUser.cabang = localStorage.getItem('pkl_user_cabang') || 'Ahmad Yani';
 
