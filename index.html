@@ -2512,9 +2512,13 @@
             <input type="tel" id="add-student-phone" placeholder="081234567890" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Password Awal Akun</label>
-            <input type="text" id="add-student-password" placeholder="Default: 1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono">
+            <label class="block font-bold text-slate-700 mb-1">Email Siswa (Pengingat)</label>
+            <input type="email" id="add-student-email" placeholder="siswa@email.com" class="w-full px-3 py-2 rounded-xl border border-slate-200">
           </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password Awal Akun</label>
+          <input type="text" id="add-student-password" placeholder="Kosongkan untuk default: 1234" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono">
         </div>
 
         <div class="flex gap-2 pt-2">
@@ -8332,6 +8336,79 @@
       }
     }
 
+    async function sendEmailAttendanceReminder(nim, reminderType, jamMasukStr, btnEl) {
+      const targetNim = String(nim || '').trim();
+      const students = getStudentsList();
+      const stIdx = students.findIndex(s => String(s.nim || '').trim() === targetNim);
+      const student = stIdx !== -1 ? students[stIdx] : { nama: 'Siswa PKL', nim: targetNim, email: '' };
+
+      let targetEmail = String(student.email || '').trim();
+      if (!targetEmail || !targetEmail.includes('@')) {
+        const entered = window.prompt(`Masukkan alamat Email untuk ${student.nama} (${student.nim}):`, '');
+        if (!entered || !entered.trim().includes('@')) {
+          if (entered !== null) showAppToast("Email Tidak Valid", "Masukkan alamat email yang valid untuk mengirim pengingat.", "warning");
+          return;
+        }
+        targetEmail = entered.trim();
+      }
+
+      const sessionToken = getAuthSessionToken();
+      if (!sessionToken) {
+        showAppAlert("Sesi Admin belum aktif. Silakan login ulang sebagai HRD Admin.", "Sesi Admin Diperlukan", "warning");
+        return;
+      }
+
+      const msgText = buildWaReminderMessage(student, reminderType, jamMasukStr);
+      const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : { name: 'Astra Daihatsu Ahmad Yani' };
+      const oldHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Mengirim...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const res = await fetch('/api/presensi', {
+          method: 'POST',
+          mode: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'send_email_reminder',
+            nim: targetNim,
+            nama: student.nama || 'Peserta PKL',
+            toEmail: targetEmail,
+            reminderType: reminderType,
+            message: msgText,
+            cabang: activeBranch.name || 'Astra Daihatsu',
+            sessionToken: sessionToken,
+            directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+          })
+        });
+        let result = null;
+        try { result = await res.json(); } catch (e) {}
+
+        if (!res.ok || !result || result.status !== 'success') {
+          showAppAlert((result && result.message) || "Gagal mengirim email pengingat. Pastikan Code.gs sudah di-deploy versi terbaru.", "Gagal Kirim Email", "error");
+          return;
+        }
+
+        if (stIdx !== -1 && targetEmail) {
+          students[stIdx].email = targetEmail;
+          localStorage.setItem('pkl_students_list', JSON.stringify(students));
+        }
+        showAppToast("Email Pengingat Terkirim", `Pengingat otomatis berhasil dikirim ke ${targetEmail}.`, "success");
+      } catch (err) {
+        showAppAlert("Gagal terhubung ke server: " + err.message, "Koneksi Bermasalah", "error");
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = oldHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
     function copyWaAttendanceReminder(nim, reminderType, jamMasukStr) {
       const targetNim = String(nim || '').trim();
       const student = getStudentsList().find(s => String(s.nim || '').trim() === targetNim) || { nama: 'Siswa PKL', nim: targetNim };
@@ -8421,14 +8498,14 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button type="button" onclick="copyWaAttendanceReminder('${safeNimAttr}', '${r.type}', '${safeJamAttr}')" class="h-8 px-3 rounded-full bg-white hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] text-[11px] font-bold inline-flex items-center justify-center gap-1 transition cursor-pointer" title="Salin teks pengingat">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>Salin</span>
+            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+              <button type="button" onclick="sendEmailAttendanceReminder('${safeNimAttr}', '${r.type}', '${safeJamAttr}', this)" class="h-8 px-3 rounded-full bg-[#EFF6FF] hover:bg-blue-100 text-[#1d4ed8] border border-blue-200/80 text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap disabled:opacity-60" title="Kirim pengingat otomatis via Email (Gratis)">
+                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                <span>Email</span>
               </button>
               <button type="button" onclick="sendWaAttendanceReminder('${safeNimAttr}', '${r.type}', '${safeJamAttr}')" class="flex-1 sm:flex-none h-8 px-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap">
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                <span>Ingatkan via WA</span>
+                <span>WhatsApp</span>
               </button>
             </div>
           </div>
@@ -8933,6 +9010,8 @@
       const jurusan = document.getElementById('add-student-jurusan').value.trim();
       const cabang = (document.getElementById('add-student-cabang') ? document.getElementById('add-student-cabang').value : 'BDL_AYANI') || 'BDL_AYANI';
       const phone = document.getElementById('add-student-phone').value.trim();
+      const emailEl = document.getElementById('add-student-email');
+      const email = emailEl ? emailEl.value.trim() : '';
       const pwdEl = document.getElementById('add-student-password');
       const password = (pwdEl && pwdEl.value.trim()) ? pwdEl.value.trim() : '1234';
 
@@ -8971,6 +9050,7 @@
             jurusan: jurusan || 'Teknik Kendaraan Ringan (TKR)',
             cabang: cabang,
             phone: phone || '-',
+            email: email || '-',
             statusRole: 'anak PKL',
             statusPKL: 'Aktif',
             sessionToken: getAuthSessionToken(),
@@ -8997,6 +9077,7 @@
           jurusan: jurusan || 'Teknik Kendaraan Ringan (TKR)',
           cabang: cabang,
           phone: phone || '-',
+          email: email || '',
           status: 'anak PKL',
           avatar: result.avatarUrl && result.avatarUrl !== '-' ? result.avatarUrl : ''
         });
