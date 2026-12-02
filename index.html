@@ -8593,6 +8593,62 @@
       }
     }
 
+    function triggerAutoOverdueClockOutEmail(student, jamMasukStr, todayISO) {
+      if (currentUserRole !== 'admin') return;
+      const sNim = String(student.nim || '').trim();
+      const sEmail = String(student.email || '').trim();
+      if (!sNim || !sEmail || !sEmail.includes('@')) return;
+      const sessionToken = getAuthSessionToken();
+      if (!sessionToken) return;
+
+      const sentKey = 'pkl_auto_out_email_' + todayISO;
+      let sentMap = {};
+      try { sentMap = JSON.parse(localStorage.getItem(sentKey) || '{}'); } catch (e) { sentMap = {}; }
+      if (sentMap[sNim]) return;
+
+      // Tandai segera agar tidak mengirim ganda saat re-render cepat
+      sentMap[sNim] = true;
+      localStorage.setItem(sentKey, JSON.stringify(sentMap));
+
+      const msgText = buildWaReminderMessage(student, 'BELUM_PULANG', jamMasukStr);
+      const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : { name: 'Astra Daihatsu Ahmad Yani' };
+      const appLink = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin.startsWith('http'))
+        ? window.location.origin
+        : '';
+
+      fetch('/api/presensi', {
+        method: 'POST',
+        mode: 'same-origin',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'send_email_reminder',
+          nim: sNim,
+          nama: student.nama || 'Peserta PKL',
+          toEmail: sEmail,
+          reminderType: 'BELUM_PULANG',
+          message: msgText,
+          appUrl: appLink,
+          cabang: activeBranch.name || 'Astra Daihatsu',
+          sessionToken: sessionToken,
+          directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+        })
+      }).then(async res => {
+        let result = null;
+        try { result = await res.json(); } catch (e) {}
+        if (res.ok && result && result.status === 'success') {
+          showAppToast("Email Pengingat Pulang Otomatis", `Terkirim otomatis ke ${student.nama} (${sEmail}).`, "info");
+        } else {
+          // Reset flag jika gagal agar bisa dicoba lagi nanti
+          delete sentMap[sNim];
+          localStorage.setItem(sentKey, JSON.stringify(sentMap));
+        }
+      }).catch(() => {
+        delete sentMap[sNim];
+        localStorage.setItem(sentKey, JSON.stringify(sentMap));
+      });
+    }
+
     function renderAdminAttendanceReminders() {
       const container = document.getElementById('inbox-attendance-reminders-list');
       const countBadge = document.getElementById('inbox-reminder-count-badge');
@@ -8603,11 +8659,16 @@
       const approvals = getInboxApprovals();
       const now = new Date();
       const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const isSaturday = (now.getDay() === 6);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      // Pengingat pulang muncul otomatis 30 menit setelah jam pulang: Senin-Jumat 16:30, Sabtu 12:30
+      const overdueOutThreshold = isSaturday ? (12 * 60 + 30) : (16 * 60 + 30);
+      const isPastClockOutGrace = nowMins >= overdueOutThreshold;
 
       const reminders = [];
       students.forEach(s => {
         const sNim = String(s.nim || '').trim();
-        if (!sNim) return;
+        if (!sNim || String(s.statusRole || '').toLowerCase() === 'admin') return;
 
         // Lewati siswa yang hari ini memiliki izin/sakit aktif (Pending/Disetujui)
         const hasActivePermitToday = approvals.some(a => {
@@ -8618,15 +8679,19 @@
         });
         if (hasActivePermitToday) return;
 
-        const sLogsToday = logs.filter(l => String(l.tanggal || '').slice(0, 10) === todayISO && String(l.nim || '').trim() === sNim);
-        const hasIn = sLogsToday.find(l => l.tipe === 'IN');
-        const hasOut = sLogsToday.find(l => l.tipe === 'OUT');
+        const sLogsToday = logs.filter(l => String(normalizeSheetDate(l.tanggal) || l.tanggal || '').slice(0, 10) === todayISO && String(l.nim || '').trim() === sNim);
+        const hasIn = sLogsToday.find(l => String(l.tipe || '').trim().toUpperCase() === 'IN');
+        const hasOut = sLogsToday.find(l => String(l.tipe || '').trim().toUpperCase() === 'OUT');
 
         if (!hasIn) {
+          // Belum absen masuk -> tampilkan pengingat masuk
           reminders.push({ student: s, type: 'BELUM_MASUK', jamMasuk: '' });
-        } else if (hasIn && !hasOut) {
+        } else if (hasIn && !hasOut && isPastClockOutGrace) {
+          // Sudah absen masuk, tapi sudah lewat 30 menit dari jam pulang dan belum Clock OUT -> tampilkan pengingat pulang + kirim email otomatis
           reminders.push({ student: s, type: 'BELUM_PULANG', jamMasuk: hasIn.waktu || '' });
+          triggerAutoOverdueClockOutEmail(s, hasIn.waktu || '', todayISO);
         }
+        // Jika sudah absen masuk (dan belum lewat 30 mnt jam pulang) ATAU sudah lengkap IN & OUT -> tidak masuk daftar pengingat!
       });
 
       if (countBadge) {
@@ -8637,10 +8702,16 @@
       }
 
       if (reminders.length === 0) {
+        const emptyTitle = isPastClockOutGrace
+          ? "Semua Siswa Sudah Lengkap Presensi Hari Ini"
+          : "Semua Siswa Sudah Absen Masuk Hari Ini";
+        const emptySub = isPastClockOutGrace
+          ? "Tidak ada siswa PKL yang perlu diingatkan saat ini."
+          : `Pengingat pulang otomatis muncul 30 menit setelah jam pulang (${isSaturday ? 'Sabtu 12:30 WIB' : '16:30 WIB'}).`;
         container.innerHTML = `
           <div class="py-6 px-4 text-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
-            <p class="text-xs font-bold text-[#059669]">Semua Siswa Sudah Lengkap Presensi Hari Ini</p>
-            <p class="text-[11px] text-[#64748B] mt-0.5">Tidak ada siswa PKL yang perlu diingatkan saat ini.</p>
+            <p class="text-xs font-bold text-[#059669]">${emptyTitle}</p>
+            <p class="text-[11px] text-[#64748B] mt-0.5">${emptySub}</p>
           </div>
         `;
         return;
@@ -8653,7 +8724,7 @@
         const initials = escapeHtml((s.nama || 'P').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase());
         const statusPill = r.type === 'BELUM_MASUK'
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-amber-200/80 whitespace-nowrap"><i data-lucide="alert-circle" class="w-3 h-3"></i> Belum Absen Masuk</span>`
-          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80 whitespace-nowrap"><i data-lucide="clock" class="w-3 h-3"></i> Belum Pulang (IN: ${escapeHtml(r.jamMasuk)})</span>`;
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-[#DC2626] border border-red-200/80 whitespace-nowrap"><i data-lucide="clock" class="w-3 h-3"></i> Belum Pulang +30 mnt (IN: ${escapeHtml(r.jamMasuk)})</span>`;
 
         return `
           <div class="p-3 sm:px-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
