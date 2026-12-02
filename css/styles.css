@@ -1,0 +1,158 @@
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    
+    :root {
+      --brand-navy: #0d1a3a;
+      --brand-blue: #1d4ed8;
+      --brand-blue-hover: #1e40af;
+      --brand-red: #dc2626;
+    }
+
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom App Dropdown Animations (Menggantikan Dropdown Bawaan OS/Browser) */
+    @keyframes ddSheetSlideUp {
+      from { transform: translateY(100%); opacity: 0.7; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes ddPopoverFade {
+      from { transform: translateY(-6px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .dd-sheet-anim {
+      animation: ddSheetSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .dd-popover-anim {
+      animation: ddPopoverFade 0.16s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Leaflet Map custom styles */
+    #live-geofence-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .leaflet-container {
+      font-family: inherit;
+    }
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.18), 0 4px 10px -4px rgba(15, 23, 42, 0.08) !important;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      padding: 0 !important;
+    }
+    .leaflet-popup-content {
+      margin: 10px 14px !important;
+      min-width: 210px !important;
+      max-width: 260px !important;
+      width: auto !important;
+      line-height: 1.4 !important;
+      word-break: break-word;
+    }
+    .leaflet-popup-close-button {
+      top: 6px !important;
+      right: 6px !important;
+      color: #64748b !important;
+    }
+    .user-pulse-marker {
+      position: relative;
+    }
+    .user-pulse-marker::after {
+      content: '';
+      position: absolute;
+      top: -6px; left: -6px;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: rgba(37, 99, 235, 0.45);
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    
+    /* Radar animation effect */
+    @keyframes pulse-ring {
+      0% { transform: scale(0.65); opacity: 0.85; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    .radar-pulse::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 120px; height: 120px;
+      margin-top: -60px; margin-left: -60px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.4);
+      animation: pulse-ring 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Viewfinder Corner Brackets */
+    .corner-bracket {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: rgba(255, 255, 255, 0.95);
+      pointer-events: none;
+    }
+    .bracket-tl { top: 16px; left: 16px; border-top-width: 3.5px; border-left-width: 3.5px; border-top-left-radius: 6px; }
+    .bracket-tr { top: 16px; right: 16px; border-top-width: 3.5px; border-right-width: 3.5px; border-top-right-radius: 6px; }
+    .bracket-bl { bottom: 85px; left: 16px; border-bottom-width: 3.5px; border-left-width: 3.5px; border-bottom-left-radius: 6px; }
+    .bracket-br { bottom: 85px; right: 16px; border-bottom-width: 3.5px; border-right-width: 3.5px; border-bottom-right-radius: 6px; }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    /* Print styling for Rekap Bulanan Export */
+    @media print {
+      aside, header, nav, #btn-export-pdf, .no-print, #rekap-mobile-cards {
+        display: none !important;
+      }
+      .desktop-rekap-table {
+        display: block !important;
+      }
+      .desktop-rekap-table table {
+        width: 100% !important;
+      }
+      body {
+        background: white !important;
+        color: black !important;
+      }
+      #view-rekap {
+        display: block !important;
+      }
+      .print-only-header {
+        display: block !important;
+      }
+    }
+    .print-only-header {
+      display: none;
+    }
+
+    /* Smooth Desktop Collapsible Sidebar */
+    #sidebar {
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+    @media (min-width: 768px) {
+      #sidebar.sidebar-collapsed {
+        width: 0 !important;
+        min-width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: none !important;
+      }
+    }

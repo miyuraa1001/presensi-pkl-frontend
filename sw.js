@@ -1,7 +1,15 @@
-const CACHE_NAME = "presensi-pkl-v130";
+const CACHE_NAME = "presensi-pkl-v131";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
+  "./css/styles.css",
+  "./js/01-config-state.js",
+  "./js/02-init-map-gps.js",
+  "./js/03-navigation-camera.js",
+  "./js/04-izin-rekap.js",
+  "./js/05-settings-pdf.js",
+  "./js/06-admin-hrd.js",
+  "./js/07-auth-crud-controls.js",
   "./manifest.json",
   "./Image/icon-192.png",
   "./Image/icon-512.png",
