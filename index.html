@@ -894,38 +894,68 @@
             </div>
           </div>
 
-          <!-- Table Siswa PKL -->
-          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-4 sm:p-5 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <i data-lucide="users" class="w-5 h-5 text-[#2563EB] flex-shrink-0"></i>
-                <h4 class="font-extrabold text-sm sm:text-base text-[#0F172A] truncate">Daftar Siswa PKL Bengkel</h4>
+          <!-- Table & Card List Siswa PKL -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
+                  <i data-lucide="users" class="w-5 h-5 text-[#2563EB] flex-shrink-0"></i>
+                  <h4 class="font-extrabold text-sm sm:text-base text-[#0F172A]">Daftar Siswa PKL</h4>
+                </div>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#1d4ed8] border border-blue-200/80 whitespace-nowrap flex-shrink-0">
+                  <i data-lucide="calendar" class="w-3 h-3"></i>
+                  <span>2026/2027</span>
+                </span>
               </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1d4ed8] border border-blue-200/80 whitespace-nowrap flex-shrink-0">
-                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
-                <span>Periode 2026/2027</span>
-              </span>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2 flex-wrap">
+                <!-- Toggle Kartu / Tabel -->
+                <div class="inline-flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 text-xs">
+                  <button type="button" id="btn-students-view-cards" onclick="setAdminStudentsViewMode('cards')" class="px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition bg-white text-[#2563EB] shadow-2xs cursor-pointer">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                    <span>Kartu</span>
+                  </button>
+                  <button type="button" id="btn-students-view-table" onclick="setAdminStudentsViewMode('table')" class="px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition text-slate-600 hover:text-slate-900 cursor-pointer">
+                    <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                    <span>Tabel</span>
+                  </button>
+                </div>
+
+                <!-- Download Rekap Semua Data Siswa PKL (PDF) -->
+                <button type="button" id="btn-export-students-pdf" onclick="exportAllStudentsPDF()" class="h-9 px-3.5 rounded-xl bg-[#0F1B35] hover:bg-[#1e293b] active:scale-95 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap disabled:opacity-60">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>Download Data PDF</span>
+                </button>
+              </div>
             </div>
-            <div class="overflow-x-auto rounded-xl border border-[#E2E8F0]/80">
-              <table class="w-full text-left text-xs border-collapse min-w-[660px] hidden md:table">
+
+            <!-- Table View Container (Scrollable on Mobile & Desktop) -->
+            <div id="admin-students-table-wrap" class="hidden overflow-x-auto rounded-xl border border-[#E2E8F0]/80">
+              <table class="w-full text-left text-xs border-collapse min-w-[780px]">
                 <thead>
                   <tr class="bg-[#EFF6FF]/90 border-b border-blue-100 text-[#0F172A] font-bold text-xs">
-                    <th class="py-3 px-4 w-12 text-center">No</th>
-                    <th class="py-3 px-4">Nama Siswa &amp; NIM</th>
-                    <th class="py-3 px-4">Asal Sekolah &amp; Jurusan</th>
-                    <th class="py-3 px-4">Status Kehadiran Hari Ini</th>
-                    <th class="py-3 px-4">Status PKL</th>
-                    <th class="py-3 px-4 text-center">Aksi</th>
+                    <th class="py-3 px-3.5 w-11 text-center">No</th>
+                    <th class="py-3 px-3.5">Nama Siswa &amp; NIM</th>
+                    <th class="py-3 px-3.5">Asal Sekolah &amp; Jurusan</th>
+                    <th class="py-3 px-3.5">Kontak (WA &amp; Email)</th>
+                    <th class="py-3 px-3.5">Kehadiran Hari Ini</th>
+                    <th class="py-3 px-3.5">Status PKL</th>
+                    <th class="py-3 px-3.5 text-center">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="admin-students-table-body" class="divide-y divide-slate-100 font-medium text-[#0F172A] bg-white">
-                  <!-- Rendered dynamically for desktop -->
+                  <!-- Rendered dynamically -->
                 </tbody>
               </table>
-              <!-- Mobile Card List for Android Phone Screens -->
-              <div id="admin-students-mobile-cards" class="md:hidden divide-y divide-slate-100 bg-white">
-                <!-- Rendered dynamically for mobile -->
+              <div class="p-2 bg-slate-50 border-t border-slate-100 text-[10px] text-slate-400 text-center md:hidden flex items-center justify-center gap-1.5">
+                <i data-lucide="arrow-left-right" class="w-3 h-3"></i>
+                <span>Geser tabel ke samping untuk melihat seluruh kolom</span>
               </div>
+            </div>
+
+            <!-- Card View Container -->
+            <div id="admin-students-mobile-cards" class="space-y-3">
+              <!-- Rendered dynamically -->
             </div>
           </div>
         </div>
@@ -7995,12 +8025,187 @@
     }
 
     // --- 13.2 DATA SISWA PKL (ADMIN MANAGEMENT) ---
+    let currentAdminStudentsViewMode = (typeof window !== 'undefined' && window.innerWidth >= 768) ? 'table' : 'cards';
+
+    function setAdminStudentsViewMode(mode) {
+      currentAdminStudentsViewMode = mode === 'table' ? 'table' : 'cards';
+      const tableWrap = document.getElementById('admin-students-table-wrap');
+      const cardsWrap = document.getElementById('admin-students-mobile-cards');
+      const btnCards = document.getElementById('btn-students-view-cards');
+      const btnTable = document.getElementById('btn-students-view-table');
+
+      if (currentAdminStudentsViewMode === 'table') {
+        if (tableWrap) tableWrap.classList.remove('hidden');
+        if (cardsWrap) cardsWrap.classList.add('hidden');
+        if (btnTable) btnTable.className = "px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition bg-white text-[#2563EB] shadow-2xs cursor-pointer";
+        if (btnCards) btnCards.className = "px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition text-slate-600 hover:text-slate-900 cursor-pointer";
+      } else {
+        if (tableWrap) tableWrap.classList.add('hidden');
+        if (cardsWrap) cardsWrap.classList.remove('hidden');
+        if (btnCards) btnCards.className = "px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition bg-white text-[#2563EB] shadow-2xs cursor-pointer";
+        if (btnTable) btnTable.className = "px-3 py-1 rounded-lg font-bold flex items-center gap-1.5 transition text-slate-600 hover:text-slate-900 cursor-pointer";
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function exportAllStudentsPDF() {
+      const students = getStudentsList().filter(s => String(s.statusRole || '').toLowerCase() !== 'admin');
+      if (students.length === 0) {
+        showAppToast("Data Kosong", "Belum ada data siswa PKL untuk diunduh.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById('btn-export-students-pdf');
+      const oldHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyiapkan PDF...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error("Library PDF belum termuat. Silakan refresh halaman.");
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const marginX = 14;
+
+        // 1. KOP RESMI MONOKROM
+        doc.setTextColor(0, 0, 0);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text('PT. ASTRA INTERNATIONAL TBK - DAIHATSU SALES OPERATION', pageW / 2, 15, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text('Cabang Lampung — Rekapitulasi Master Data Peserta Praktik Kerja Lapangan (PKL)', pageW / 2, 20, { align: 'center' });
+        doc.setLineWidth(0.7);
+        doc.line(marginX, 23, pageW - marginX, 23);
+        doc.setLineWidth(0.2);
+        doc.line(marginX, 24, pageW - marginX, 24);
+
+        // 2. JUDUL & RINGKASAN
+        const now = new Date();
+        const monthsArr = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        const dateStr = `${now.getDate()} ${monthsArr[now.getMonth()]} ${now.getFullYear()}`;
+        const totalSchools = new Set(students.map(s => String(s.instansi || '-').trim())).size;
+        const logs = getAttendanceLogs();
+        const approvals = getInboxApprovals();
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text('DAFTAR REKAP DATA SELURUH PESERTA PKL / MAGANG', pageW / 2, 31, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.text(`Dicetak: ${dateStr}  |  Total Peserta: ${students.length} Siswa  |  Sekolah/Kampus Mitra: ${totalSchools} Instansi`, pageW / 2, 36, { align: 'center' });
+
+        // 3. HITUNG RINGKASAN KEHADIRAN PER SISWA (Hadir / Sakit / Izin)
+        const bodyRows = students.map((s, idx) => {
+          const sNim = String(s.nim || '').trim();
+          const hadirDays = new Set(
+            logs.filter(l => String(l.nim || '').trim() === sNim && String(l.tipe || '').toUpperCase() === 'IN')
+                .map(l => String(normalizeSheetDate(l.tanggal) || l.tanggal || '').slice(0, 10))
+          ).size;
+          const sakitDays = approvals.filter(a => String(a.nim || '').trim() === sNim && String(a.jenis || '').toLowerCase().includes('sakit') && String(a.status || '').toLowerCase() === 'disetujui').length;
+          const izinDays = approvals.filter(a => String(a.nim || '').trim() === sNim && !String(a.jenis || '').toLowerCase().includes('sakit') && String(a.status || '').toLowerCase() === 'disetujui').length;
+          const branchInfo = (typeof getBranchConfig === 'function') ? getBranchConfig(s.cabang || 'BDL_AYANI') : { shortName: s.cabang || '-' };
+
+          return [
+            String(idx + 1),
+            sNim || '-',
+            s.nama || '-',
+            `${s.instansi || '-'}\n${s.jurusan || '-'}`,
+            branchInfo.shortName || s.cabang || '-',
+            (s.phone && s.phone !== '-') ? String(s.phone) : '-',
+            (s.email && s.email !== '-') ? String(s.email) : '-',
+            `H:${hadirDays}  S:${sakitDays}  I:${izinDays}`,
+            s.status || 'Aktif'
+          ];
+        });
+
+        doc.autoTable({
+          startY: 41,
+          head: [['No', 'NIM / NISN', 'Nama Lengkap', 'Asal Sekolah & Jurusan', 'Cabang PKL', 'No. WhatsApp', 'Email Aktif', 'Rekap (H/S/I)', 'Status']],
+          body: bodyRows,
+          theme: 'grid',
+          margin: { left: marginX, right: marginX },
+          styles: {
+            font: 'helvetica',
+            fontSize: 8,
+            textColor: [0, 0, 0],
+            lineColor: [180, 180, 180],
+            lineWidth: 0.2,
+            cellPadding: 2.5,
+            valign: 'middle'
+          },
+          headStyles: {
+            fillColor: [240, 240, 240],
+            textColor: [0, 0, 0],
+            fontStyle: 'bold',
+            halign: 'center'
+          },
+          columnStyles: {
+            0: { cellWidth: 9, halign: 'center' },
+            1: { cellWidth: 23, halign: 'center' },
+            2: { cellWidth: 36, fontStyle: 'bold' },
+            3: { cellWidth: 55 },
+            4: { cellWidth: 28 },
+            5: { cellWidth: 29 },
+            6: { cellWidth: 46 },
+            7: { cellWidth: 24, halign: 'center' },
+            8: { cellWidth: 19, halign: 'center' }
+          }
+        });
+
+        // 4. TANDA TANGAN 2 PIHAK
+        let signY = (doc.lastAutoTable ? doc.lastAutoTable.finalY : 60) + 12;
+        if (signY + 34 > pageH - 10) {
+          doc.addPage();
+          signY = 22;
+        }
+        const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'HRD / Personalia';
+        const leftX = marginX + 46;
+        const rightX = pageW - marginX - 46;
+
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        doc.text('Mengetahui,', leftX, signY, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text('Kepala Bengkel', leftX, signY + 5, { align: 'center' });
+        doc.setFont('helvetica', 'normal');
+        doc.text('( ________________________ )', leftX, signY + 25, { align: 'center' });
+
+        doc.text(`Bandar Lampung, ${dateStr}`, rightX, signY, { align: 'center' });
+        doc.setFont('helvetica', 'bold');
+        doc.text('HRD / Personalia', rightX, signY + 5, { align: 'center' });
+        doc.text(hrdName, rightX, signY + 25, { align: 'center' });
+        const tw = doc.getTextWidth(hrdName);
+        doc.setLineWidth(0.3);
+        doc.line(rightX - tw / 2, signY + 26, rightX + tw / 2, signY + 26);
+
+        const fileName = `Data_Seluruh_Siswa_PKL_${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}.pdf`;
+        doc.save(fileName);
+        showAppToast("PDF Berhasil Diunduh", `Rekap seluruh data siswa PKL (${students.length} siswa) tersimpan.`, "success");
+      } catch (err) {
+        console.error('exportAllStudentsPDF error:', err);
+        showAppToast("Gagal Export PDF", err.message, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+
     function renderAdminStudentsTable() {
       const tbody = document.getElementById('admin-students-table-body');
       const mobileCards = document.getElementById('admin-students-mobile-cards');
       if (!tbody && !mobileCards) return;
 
-      const students = getStudentsList();
+      const students = getStudentsList().filter(s => String(s.statusRole || '').toLowerCase() !== 'admin');
       const logs = getAttendanceLogs();
       const approvals = getInboxApprovals();
 
@@ -8009,8 +8214,8 @@
 
       // Stat Calculation
       const totalStudents = students.length;
-      const todayInStudents = new Set(logs.filter(l => l.tanggal === todayISO && l.tipe === 'IN').map(l => l.nim)).size;
-      const todayPermitStudents = approvals.filter(a => a.tanggal === todayISO && a.status === 'Disetujui').length;
+      const todayInStudents = new Set(logs.filter(l => String(normalizeSheetDate(l.tanggal) || l.tanggal || '').slice(0, 10) === todayISO && String(l.tipe || '').toUpperCase() === 'IN').map(l => String(l.nim || '').trim())).size;
+      const todayPermitStudents = approvals.filter(a => String(normalizeSheetDate(a.tanggal) || a.tanggal || '').slice(0, 10) === todayISO && String(a.status || '').toLowerCase() === 'disetujui').length;
       const totalSchools = new Set(students.map(s => s.instansi)).size;
 
       const elTotal = document.getElementById('admin-stat-total-students');
@@ -8024,27 +8229,34 @@
       if (elSchools) elSchools.innerText = totalSchools;
 
       if (students.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Belum ada siswa PKL terdaftar. Klik tombol Tambah Siswa.</td></tr>`;
-        if (mobileCards) mobileCards.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-xs">Belum ada siswa PKL terdaftar. Klik tombol <strong>Tambah Siswa</strong> di atas.</div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400 text-xs">Belum ada siswa PKL terdaftar. Klik tombol Tambah Siswa.</td></tr>`;
+        if (mobileCards) mobileCards.innerHTML = `<div class="py-8 px-4 text-center text-slate-400 text-xs rounded-xl border border-dashed border-slate-200">Belum ada siswa PKL terdaftar. Klik tombol <strong>Tambah Siswa</strong> di atas.</div>`;
+        setAdminStudentsViewMode(currentAdminStudentsViewMode);
         return;
       }
 
       const preparedRows = students.map((s, idx) => {
         const sNim = String(s.nim || '').trim();
-        const sLogsToday = logs.filter(l => l.tanggal === todayISO && String(l.nim || '').trim() === sNim);
-        const hasIn = sLogsToday.find(l => l.tipe === 'IN');
-        const hasOut = sLogsToday.find(l => l.tipe === 'OUT');
-        const isPermit = approvals.find(a => a.tanggal === todayISO && String(a.nim || '').trim() === sNim && a.status === 'Disetujui');
+        const sLogsToday = logs.filter(l => String(normalizeSheetDate(l.tanggal) || l.tanggal || '').slice(0, 10) === todayISO && String(l.nim || '').trim() === sNim);
+        const hasIn = sLogsToday.find(l => String(l.tipe || '').toUpperCase() === 'IN');
+        const hasOut = sLogsToday.find(l => String(l.tipe || '').toUpperCase() === 'OUT');
+        const isPermit = approvals.find(a => String(normalizeSheetDate(a.tanggal) || a.tanggal || '').slice(0, 10) === todayISO && String(a.nim || '').trim() === sNim && String(a.status || '').toLowerCase() === 'disetujui');
 
         let statusBadge = '';
+        let statusBadgeCompact = '';
         if (hasIn && hasOut) {
-          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-[#059669]"></i> Lengkap (${hasIn.waktu} - ${hasOut.waktu})</span>`;
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 whitespace-nowrap"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-[#059669]"></i> Lengkap (${hasIn.waktu} - ${hasOut.waktu})</span>`;
+          statusBadgeCompact = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 whitespace-nowrap"><i data-lucide="check-circle" class="w-3 h-3 text-[#059669]"></i> Lengkap • ${hasIn.waktu}-${hasOut.waktu}</span>`;
         } else if (hasIn) {
-          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#2563EB]"></i> Sedang Shift (IN: ${hasIn.waktu})</span>`;
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80 whitespace-nowrap"><i data-lucide="clock" class="w-3.5 h-3.5 text-[#2563EB]"></i> Sedang Shift (IN: ${hasIn.waktu})</span>`;
+          statusBadgeCompact = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80 whitespace-nowrap"><i data-lucide="clock" class="w-3 h-3 text-[#2563EB]"></i> Shift • IN ${hasIn.waktu}</span>`;
         } else if (isPermit) {
-          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-orange-200/80"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#EA580C]"></i> ${escapeHtml(isPermit.jenis || 'Izin')} (Disetujui)</span>`;
+          const jenisLabel = escapeHtml(isPermit.jenis || 'Izin');
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-orange-200/80 whitespace-nowrap"><i data-lucide="file-text" class="w-3.5 h-3.5 text-[#EA580C]"></i> ${jenisLabel} (Disetujui)</span>`;
+          statusBadgeCompact = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-orange-200/80 whitespace-nowrap"><i data-lucide="file-text" class="w-3 h-3 text-[#EA580C]"></i> ${jenisLabel}</span>`;
         } else {
-          statusBadge = `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-[#475569] border border-[#E2E8F0]"><i data-lucide="circle-dashed" class="w-3.5 h-3.5 text-slate-400"></i> Belum Masuk</span>`;
+          statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-[#475569] border border-[#E2E8F0] whitespace-nowrap"><i data-lucide="circle-dashed" class="w-3.5 h-3.5 text-slate-400"></i> Belum Masuk</span>`;
+          statusBadgeCompact = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-[#475569] border border-[#E2E8F0] whitespace-nowrap"><i data-lucide="circle-dashed" class="w-3 h-3 text-slate-400"></i> Belum Masuk</span>`;
         }
 
         const initials = escapeHtml((s.nama || 'P').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase());
@@ -8053,20 +8265,20 @@
         const safeNimAttr = escapeJsAttr(sNim);
         const safeInst = escapeHtml(s.instansi || '-');
         const safeJur = escapeHtml(s.jurusan || '-');
-        const safeStatus = escapeHtml(s.status || 'Anak PKL');
+        const safeStatus = escapeHtml(s.status || 'Aktif');
         const safePhone = (s.phone && s.phone !== '-') ? escapeHtml(s.phone) : '';
         const safeEmail = (s.email && s.email !== '-') ? escapeHtml(s.email) : '';
 
-        return { idx, initials, safeNama, safeNimHtml, safeNimAttr, safeInst, safeJur, safeStatus, safePhone, safeEmail, statusBadge };
+        return { idx, initials, safeNama, safeNimHtml, safeNimAttr, safeInst, safeJur, safeStatus, safePhone, safeEmail, statusBadge, statusBadgeCompact };
       });
 
       if (tbody) {
         tbody.innerHTML = preparedRows.map(r => `
           <tr class="hover:bg-slate-50/80 transition border-b border-slate-100">
-            <td class="py-3.5 px-4 text-center font-bold text-[#0F172A] tabular-nums">${r.idx + 1}</td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#1d4ed8] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-100">
+            <td class="py-3 px-3.5 text-center font-bold text-[#0F172A] tabular-nums">${r.idx + 1}</td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#1d4ed8] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-100">
                   ${r.initials}
                 </div>
                 <div>
@@ -8075,20 +8287,24 @@
                 </div>
               </div>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <p class="font-bold text-[#0F172A] text-[13px] leading-tight">${r.safeInst}</p>
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <p class="font-bold text-[#0F172A] text-xs leading-tight">${r.safeInst}</p>
               <p class="text-[11px] text-[#64748B] mt-0.5">${r.safeJur}</p>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <p class="text-[11px] font-mono text-slate-700">${r.safePhone || '-'}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">${r.safeEmail || '-'}</p>
+            </td>
+            <td class="py-3 px-3.5 whitespace-nowrap">
               ${r.statusBadge}
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80">
+            <td class="py-3 px-3.5 whitespace-nowrap">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span> ${r.safeStatus}
               </span>
             </td>
-            <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <div class="flex items-center justify-center gap-2">
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1.5">
                 <button onclick="filterRekapByStudent('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-[#EFF6FF] hover:bg-blue-100 text-[#2563EB] flex items-center justify-center transition cursor-pointer active:scale-95" title="Lihat Rekap Presensi">
                   <i data-lucide="eye" class="w-4 h-4"></i>
                 </button>
@@ -8106,34 +8322,42 @@
 
       if (mobileCards) {
         mobileCards.innerHTML = preparedRows.map(r => `
-          <div class="p-3.5 space-y-2.5 bg-white">
-            <div class="flex items-start justify-between gap-2.5">
+          <div class="p-3.5 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_6px_rgba(15,23,42,0.04)] space-y-2.5">
+            <!-- Baris Atas: Avatar + Nama + NIM + Status PKL -->
+            <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#1d4ed8] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-100">
                   ${r.initials}
                 </div>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
+                  <div class="flex items-center gap-1.5">
                     <p class="font-extrabold text-[#0F172A] text-[13px] leading-tight truncate">${r.safeNama}</p>
-                    <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">#${r.safeNimHtml}</span>
+                    <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 font-mono text-[10px] font-bold flex-shrink-0">#${r.safeNimHtml}</span>
                   </div>
-                  <p class="text-[11px] font-semibold text-slate-700 truncate mt-0.5">${r.safeInst}</p>
-                  <p class="text-[10px] text-slate-500 truncate">${r.safeJur}</p>
+                  <p class="text-[11px] font-semibold text-slate-700 mt-0.5 leading-snug">${r.safeInst}</p>
                 </div>
               </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 flex-shrink-0">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 flex-shrink-0 whitespace-nowrap">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span> ${r.safeStatus}
               </span>
             </div>
 
-            ${(r.safePhone || r.safeEmail) ? `
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-500 bg-slate-50/80 rounded-lg px-2.5 py-1.5 border border-slate-100">
-              ${r.safePhone ? `<span class="inline-flex items-center gap-1 font-mono"><i data-lucide="phone" class="w-3 h-3 text-emerald-600"></i>${r.safePhone}</span>` : ''}
-              ${r.safeEmail ? `<span class="inline-flex items-center gap-1 truncate max-w-full"><i data-lucide="mail" class="w-3 h-3 text-blue-600"></i><span class="truncate">${r.safeEmail}</span></span>` : ''}
-            </div>` : ''}
+            <!-- Jurusan & Kontak -->
+            <div class="bg-slate-50/90 rounded-xl px-3 py-2 border border-slate-100 space-y-1">
+              <p class="text-[11px] text-slate-600 font-medium flex items-center gap-1.5">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-slate-400 flex-shrink-0"></i>
+                <span>${r.safeJur}</span>
+              </p>
+              ${(r.safePhone || r.safeEmail) ? `
+              <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 pt-0.5 border-t border-slate-200/60">
+                ${r.safePhone ? `<span class="inline-flex items-center gap-1 font-mono"><i data-lucide="phone" class="w-3 h-3 text-emerald-600 flex-shrink-0"></i>${r.safePhone}</span>` : ''}
+                ${r.safeEmail ? `<span class="inline-flex items-center gap-1 min-w-0"><i data-lucide="mail" class="w-3 h-3 text-blue-600 flex-shrink-0"></i><span class="truncate">${r.safeEmail}</span></span>` : ''}
+              </div>` : ''}
+            </div>
 
-            <div class="flex items-center justify-between gap-2 pt-1">
-              <div class="min-w-0">${r.statusBadge}</div>
+            <!-- Baris Bawah: Status Kehadiran 1 Baris + Aksi -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="min-w-0 overflow-hidden">${r.statusBadgeCompact}</div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
                 <button type="button" onclick="filterRekapByStudent('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-[#EFF6FF] hover:bg-blue-100 text-[#2563EB] flex items-center justify-center transition cursor-pointer active:scale-95" title="Lihat Rekap Presensi">
                   <i data-lucide="eye" class="w-4 h-4"></i>
@@ -8150,7 +8374,7 @@
         `).join('');
       }
 
-      if (window.lucide) lucide.createIcons();
+      setAdminStudentsViewMode(currentAdminStudentsViewMode);
     }
 
     // Populasikan Dropdown Siswa di Tab Rekap
