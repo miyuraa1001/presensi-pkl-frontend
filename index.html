@@ -1372,7 +1372,7 @@
           </div>
 
           <!-- Card View Container -->
-          <div id="rekap-mobile-cards" class="divide-y divide-slate-100 rounded-xl border border-[#E2E8F0]/80 overflow-hidden">
+          <div id="rekap-mobile-cards" class="space-y-3">
             <!-- Dynamically rendered cards -->
           </div>
         </div>
@@ -6277,6 +6277,7 @@
         // 1. Status Badge & Aksen Warna
         let statusBadge = '';
         let accentBorder = 'border-l-blue-600';
+        let accentHex = '#2563EB';
         let dateBoxBg = 'bg-blue-50';
         let dateBoxBorder = 'border-blue-200';
         let dateColor = 'text-blue-700';
@@ -6285,24 +6286,28 @@
           if (item.statusTipe === 'LENGKAP') {
             statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Hadir Lengkap</span>`;
             accentBorder = 'border-l-emerald-500';
+            accentHex = '#10B981';
             dateBoxBg = 'bg-emerald-50';
             dateBoxBorder = 'border-emerald-200';
             dateColor = 'text-emerald-700';
           } else if (item.statusTipe === 'LUPA_OUT') {
             statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-50 text-orange-700 border border-orange-200 shadow-2xs"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-orange-600"></i> Lupa Absen Pulang</span>`;
             accentBorder = 'border-l-orange-500';
+            accentHex = '#F97316';
             dateBoxBg = 'bg-orange-50';
             dateBoxBorder = 'border-orange-200';
             dateColor = 'text-orange-700';
           } else if (item.statusTipe === 'IN_ONLY') {
             statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shadow-2xs"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-600"></i> Sedang Shift</span>`;
             accentBorder = 'border-l-amber-500';
+            accentHex = '#F59E0B';
             dateBoxBg = 'bg-amber-50';
             dateBoxBorder = 'border-amber-200';
             dateColor = 'text-amber-700';
           } else {
             statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shadow-2xs"><i data-lucide="log-out" class="w-3.5 h-3.5 text-blue-600"></i> Clock Out Saja</span>`;
             accentBorder = 'border-l-blue-500';
+            accentHex = '#3B82F6';
             dateBoxBg = 'bg-blue-50';
             dateBoxBorder = 'border-blue-200';
             dateColor = 'text-blue-700';
@@ -6310,12 +6315,14 @@
         } else if (item.kategori === 'Sakit') {
           statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-700 border border-red-200 shadow-2xs"><i data-lucide="stethoscope" class="w-3.5 h-3.5 text-red-600"></i> Sakit (SKD)</span>`;
           accentBorder = 'border-l-red-500';
+          accentHex = '#EF4444';
           dateBoxBg = 'bg-red-50';
           dateBoxBorder = 'border-red-200';
           dateColor = 'text-red-700';
         } else {
           statusBadge = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shadow-2xs"><i data-lucide="file-text" class="w-3.5 h-3.5 text-purple-600"></i> Izin Dispensasi</span>`;
           accentBorder = 'border-l-purple-500';
+          accentHex = '#A855F7';
           dateBoxBg = 'bg-purple-50';
           dateBoxBorder = 'border-purple-200';
           dateColor = 'text-purple-700';
@@ -6541,10 +6548,11 @@
           tbody.appendChild(tr);
         }
 
-        // B. Render Mobile Card (Compact, Padat, Tanpa Rongga Berlebih)
+        // B. Render Mobile Card (Compact, Padat, Setiap Kartu Punya List Warna Kiri)
         if (mobileCards) {
           const card = document.createElement('div');
-          card.className = `p-3 sm:p-3.5 hover:bg-slate-50/60 transition bg-white border-l-4 ${accentBorder} space-y-2`;
+          card.className = `p-3.5 rounded-2xl border border-[#E2E8F0] shadow-[0_1px_6px_rgba(15,23,42,0.04)] hover:bg-slate-50/60 transition bg-white space-y-2.5`;
+          card.style.borderLeft = `4px solid ${accentHex}`;
           card.innerHTML = `
             <!-- Header Kartu: Tanggal & Status -->
             <div class="flex items-center justify-between gap-2">
