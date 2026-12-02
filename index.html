@@ -3648,6 +3648,18 @@
                 localStorage.setItem('pkl_students_list', JSON.stringify(matchedStudent ? [matchedStudent] : []));
 
                 if (matchedStudent) {
+                  const stLower = String(matchedStudent.status || 'Aktif').trim().toLowerCase();
+                  if (stLower === 'selesai' || stLower === 'selesai pkl' || stLower === 'non-aktif' || stLower === 'nonaktif' || stLower === 'alumni' || stLower === 'berakhir') {
+                    localStorage.setItem('pkl_is_logged_in', 'false');
+                    localStorage.removeItem('pkl_session_token');
+                    showLoginModal('login');
+                    showAppAlert(
+                      "Akun Anda sudah berstatus Selesai PKL / Magang sehingga akses masuk aplikasi telah dinonaktifkan. Seluruh data & riwayat presensi Anda tetap tersimpan di HRD Astra Daihatsu.",
+                      "Masa PKL Telah Selesai",
+                      "info"
+                    );
+                    return;
+                  }
                   currentUser.nama = matchedStudent.nama || currentUser.nama;
                   currentUser.nim = matchedStudent.nim || currentUser.nim;
                   currentUser.username = matchedStudent.username || currentUser.username;
@@ -8200,6 +8212,76 @@
       }
     }
 
+    function isStudentCompletedStatus(statusStr) {
+      const st = String(statusStr || 'Aktif').trim().toLowerCase();
+      return st === 'selesai' || st === 'selesai pkl' || st === 'non-aktif' || st === 'nonaktif' || st === 'alumni' || st === 'berakhir';
+    }
+
+    async function toggleStudentInternshipStatus(nim, newStatus) {
+      const targetNim = String(nim || '').trim();
+      const students = getStudentsList();
+      const stIdx = students.findIndex(s => String(s.nim || '').trim() === targetNim);
+      const stName = stIdx !== -1 ? (students[stIdx].nama || targetNim) : targetNim;
+      const markingDone = isStudentCompletedStatus(newStatus);
+
+      const confirmMsg = markingDone
+        ? `Tandai ${stName} (#${targetNim}) sebagai SELESAI MAGANG?\n\n• Seluruh data & riwayat presensi tetap tersimpan di database.\n• Akun siswa otomatis dinonaktifkan sehingga tidak bisa login lagi ke aplikasi.`
+        : `Aktifkan kembali akun PKL ${stName} (#${targetNim})?\n\nSiswa akan kembali memiliki akses login dan presensi.`;
+
+      const confirmed = await showAppConfirm(
+        confirmMsg,
+        markingDone ? "Tandai Selesai Magang" : "Aktifkan Kembali Siswa",
+        markingDone ? "warning" : "info"
+      );
+      if (!confirmed) return;
+
+      try {
+        const res = await fetch('/api/presensi', {
+          method: 'POST',
+          mode: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'set_student_status',
+            nim: targetNim,
+            statusPKL: newStatus,
+            sessionToken: getAuthSessionToken(),
+            directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+          })
+        });
+        let result = null;
+        try { result = await res.json(); } catch (e) {}
+
+        if (!res.ok || !result || result.status !== 'success') {
+          showAppAlert(
+            (result && result.message) || "Gagal memperbarui status PKL di database. Pastikan Code.gs terbaru sudah di-deploy.",
+            "Gagal Ubah Status",
+            "error"
+          );
+          return;
+        }
+
+        if (stIdx !== -1) {
+          students[stIdx].status = newStatus;
+          localStorage.setItem('pkl_students_list', JSON.stringify(students));
+        }
+
+        renderAdminStudentsTable();
+        renderDashboardStats();
+        if (typeof renderAdminAttendanceReminders === 'function') renderAdminAttendanceReminders();
+
+        showAppToast(
+          markingDone ? "Siswa Ditandai Selesai" : "Siswa Diaktifkan Kembali",
+          markingDone
+            ? `${stName} kini berstatus Selesai Magang (data tersimpan, akses login diblokir).`
+            : `${stName} kini aktif kembali dan dapat login ke aplikasi.`,
+          "success"
+        );
+      } catch (err) {
+        showAppAlert("Gagal terhubung ke server: " + err.message, "Koneksi Bermasalah", "error");
+      }
+    }
+
     function renderAdminStudentsTable() {
       const tbody = document.getElementById('admin-students-table-body');
       const mobileCards = document.getElementById('admin-students-mobile-cards');
@@ -8266,19 +8348,26 @@
         const safeInst = escapeHtml(s.instansi || '-');
         const safeJur = escapeHtml(s.jurusan || '-');
         const safeStatus = escapeHtml(s.status || 'Aktif');
+        const isCompleted = isStudentCompletedStatus(s.status);
         const safePhone = (s.phone && s.phone !== '-') ? escapeHtml(s.phone) : '';
         const safeEmail = (s.email && s.email !== '-') ? escapeHtml(s.email) : '';
+        const pklStatusBadge = isCompleted
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300/80 flex-shrink-0 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Selesai PKL</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 flex-shrink-0 whitespace-nowrap"><span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span> ${safeStatus}</span>`;
+        const toggleStatusBtn = isCompleted
+          ? `<button type="button" onclick="toggleStudentInternshipStatus('${safeNimAttr}', 'Aktif')" class="w-8 h-8 rounded-full bg-[#ECFDF5] hover:bg-emerald-100 text-[#059669] flex items-center justify-center transition cursor-pointer active:scale-95" title="Aktifkan Kembali Akses PKL"><i data-lucide="user-check" class="w-4 h-4"></i></button>`
+          : `<button type="button" onclick="toggleStudentInternshipStatus('${safeNimAttr}', 'Selesai')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer active:scale-95" title="Tandai Selesai Magang (Blokir Login, Data Tetap Tersimpan)"><i data-lucide="user-x" class="w-4 h-4"></i></button>`;
 
-        return { idx, initials, safeNama, safeNimHtml, safeNimAttr, safeInst, safeJur, safeStatus, safePhone, safeEmail, statusBadge, statusBadgeCompact };
+        return { idx, initials, safeNama, safeNimHtml, safeNimAttr, safeInst, safeJur, safeStatus, isCompleted, pklStatusBadge, toggleStatusBtn, safePhone, safeEmail, statusBadge, statusBadgeCompact };
       });
 
       if (tbody) {
         tbody.innerHTML = preparedRows.map(r => `
-          <tr class="hover:bg-slate-50/80 transition border-b border-slate-100">
+          <tr class="${r.isCompleted ? 'bg-slate-50/70 opacity-85' : 'hover:bg-slate-50/80'} transition border-b border-slate-100">
             <td class="py-3 px-3.5 text-center font-bold text-[#0F172A] tabular-nums">${r.idx + 1}</td>
             <td class="py-3 px-3.5 whitespace-nowrap">
               <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#1d4ed8] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-100">
+                <div class="w-8 h-8 rounded-full ${r.isCompleted ? 'bg-slate-200 text-slate-600 border-slate-300' : 'bg-[#EFF6FF] text-[#1d4ed8] border-blue-100'} font-bold text-xs flex items-center justify-center flex-shrink-0 border">
                   ${r.initials}
                 </div>
                 <div>
@@ -8296,12 +8385,10 @@
               <p class="text-[10px] text-slate-500 mt-0.5">${r.safeEmail || '-'}</p>
             </td>
             <td class="py-3 px-3.5 whitespace-nowrap">
-              ${r.statusBadge}
+              ${r.isCompleted ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">Akses Login Nonaktif</span>' : r.statusBadge}
             </td>
             <td class="py-3 px-3.5 whitespace-nowrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span> ${r.safeStatus}
-              </span>
+              ${r.pklStatusBadge}
             </td>
             <td class="py-3 px-3.5 text-center whitespace-nowrap">
               <div class="flex items-center justify-center gap-1.5">
@@ -8311,6 +8398,7 @@
                 <button onclick="openManualAttendanceModal('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-[#FFF7ED] hover:bg-orange-100 text-[#EA580C] flex items-center justify-center transition cursor-pointer active:scale-95" title="Absensi Manual HR">
                   <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 </button>
+                ${r.toggleStatusBtn}
                 <button onclick="deleteStudent('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-[#DC2626] flex items-center justify-center transition cursor-pointer active:scale-95" title="Hapus Siswa">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -8322,11 +8410,11 @@
 
       if (mobileCards) {
         mobileCards.innerHTML = preparedRows.map(r => `
-          <div class="p-3.5 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_6px_rgba(15,23,42,0.04)] space-y-2.5">
+          <div class="p-3.5 rounded-2xl border ${r.isCompleted ? 'border-slate-200 bg-slate-50/70' : 'border-[#E2E8F0] bg-white'} shadow-[0_1px_6px_rgba(15,23,42,0.04)] space-y-2.5">
             <!-- Baris Atas: Avatar + Nama + NIM + Status PKL -->
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#1d4ed8] font-bold text-xs flex items-center justify-center flex-shrink-0 border border-blue-100">
+                <div class="w-9 h-9 rounded-full ${r.isCompleted ? 'bg-slate-200 text-slate-600 border-slate-300' : 'bg-[#EFF6FF] text-[#1d4ed8] border-blue-100'} font-bold text-xs flex items-center justify-center flex-shrink-0 border">
                   ${r.initials}
                 </div>
                 <div class="min-w-0">
@@ -8337,9 +8425,7 @@
                   <p class="text-[11px] font-semibold text-slate-700 mt-0.5 leading-snug">${r.safeInst}</p>
                 </div>
               </div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 flex-shrink-0 whitespace-nowrap">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span> ${r.safeStatus}
-              </span>
+              ${r.pklStatusBadge}
             </div>
 
             <!-- Jurusan & Kontak -->
@@ -8357,7 +8443,7 @@
 
             <!-- Baris Bawah: Status Kehadiran 1 Baris + Aksi -->
             <div class="flex items-center justify-between gap-2 pt-0.5">
-              <div class="min-w-0 overflow-hidden">${r.statusBadgeCompact}</div>
+              <div class="min-w-0 overflow-hidden">${r.isCompleted ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap"><i data-lucide="lock" class="w-3 h-3"></i> Login Nonaktif</span>' : r.statusBadgeCompact}</div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
                 <button type="button" onclick="filterRekapByStudent('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-[#EFF6FF] hover:bg-blue-100 text-[#2563EB] flex items-center justify-center transition cursor-pointer active:scale-95" title="Lihat Rekap Presensi">
                   <i data-lucide="eye" class="w-4 h-4"></i>
@@ -8365,6 +8451,7 @@
                 <button type="button" onclick="openManualAttendanceModal('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-[#FFF7ED] hover:bg-orange-100 text-[#EA580C] flex items-center justify-center transition cursor-pointer active:scale-95" title="Absensi Manual HR">
                   <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                 </button>
+                ${r.toggleStatusBtn}
                 <button type="button" onclick="deleteStudent('${r.safeNimAttr}')" class="w-8 h-8 rounded-full bg-red-50 hover:bg-red-100 text-[#DC2626] flex items-center justify-center transition cursor-pointer active:scale-95" title="Hapus Siswa">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
                 </button>
@@ -8892,7 +8979,7 @@
       const reminders = [];
       students.forEach(s => {
         const sNim = String(s.nim || '').trim();
-        if (!sNim || String(s.statusRole || '').toLowerCase() === 'admin') return;
+        if (!sNim || String(s.statusRole || '').toLowerCase() === 'admin' || isStudentCompletedStatus(s.status)) return;
 
         // Lewati siswa yang hari ini memiliki izin/sakit aktif (Pending/Disetujui)
         const hasActivePermitToday = approvals.some(a => {
