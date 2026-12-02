@@ -2320,7 +2320,7 @@
           </div>
         </div>
 
-        <button type="submit" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition cursor-pointer">
+        <button type="submit" id="btn-submit-login" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold text-xs rounded-xl shadow-md shadow-blue-600/30 flex items-center justify-center gap-2 transition cursor-pointer disabled:opacity-80 disabled:cursor-wait disabled:active:scale-100">
           <i data-lucide="log-in" class="w-4 h-4"></i>
           <span>Masuk Aplikasi</span>
         </button>
@@ -8918,8 +8918,10 @@
 
     async function handleLoginSubmit(event) {
       event.preventDefault();
-      const inputNim = document.getElementById('login-nim').value.trim();
-      const inputPwd = document.getElementById('login-password').value;
+      const elNim = document.getElementById('login-nim');
+      const elPwd = document.getElementById('login-password');
+      const inputNim = elNim ? elNim.value.trim() : '';
+      const inputPwd = elPwd ? elPwd.value : '';
 
       if (!inputNim) {
         showAppAlert("Masukkan NIM / NISN atau Username Anda!", "Peringatan", "warning");
@@ -8929,6 +8931,21 @@
         showAppAlert("Masukkan kata sandi Anda terlebih dahulu!", "Peringatan", "warning");
         return;
       }
+
+      const btnLogin = document.getElementById('btn-submit-login');
+      const origBtnHtml = btnLogin ? btnLogin.innerHTML : '';
+      if (btnLogin) {
+        btnLogin.disabled = true;
+        btnLogin.innerHTML = `
+          <svg class="animate-spin h-4 w-4 text-white flex-shrink-0" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3.5"></circle>
+            <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3.5A4.5 4.5 0 007.5 12H4z"></path>
+          </svg>
+          <span>Memverifikasi Akun...</span>
+        `;
+      }
+      if (elNim) elNim.disabled = true;
+      if (elPwd) elPwd.disabled = true;
 
       // Autentikasi 100% melalui server backend (/api/presensi -> GAS login_user) tanpa kredensial hardcoded di client
       try {
@@ -8946,6 +8963,12 @@
         });
         const data = await res.json();
         if (data && data.status === 'success' && data.user) {
+          if (btnLogin) {
+            btnLogin.innerHTML = `
+              <svg class="h-4 w-4 text-emerald-300 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              <span>Berhasil! Membuka Beranda...</span>
+            `;
+          }
           if (data.sessionToken) {
             localStorage.setItem('pkl_session_token', data.sessionToken);
           }
@@ -9017,6 +9040,14 @@
         console.warn("GAS backend login check failed:", e);
         showAppAlert("Gagal terhubung ke server autentikasi. Pastikan koneksi internet aktif dan coba lagi.", "Koneksi Gagal", "error");
         return;
+      } finally {
+        if (btnLogin) {
+          btnLogin.disabled = false;
+          btnLogin.innerHTML = origBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+        if (elNim) elNim.disabled = false;
+        if (elPwd) elPwd.disabled = false;
       }
 
       showAppAlert("NIM / Username atau kata sandi tidak terdaftar!\n\nBagi peserta PKL baru, silakan klik 'Daftar & Lengkapi Profil' terlebih dahulu.", "Akun Tidak Ditemukan", "warning");
