@@ -1,4 +1,4 @@
-const CACHE_NAME = "presensi-pkl-v129";
+const CACHE_NAME = "presensi-pkl-v130";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
