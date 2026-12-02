@@ -1859,23 +1859,23 @@
     <div class="pointer-events-auto max-w-md mx-auto rounded-[24px] bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_10px_32px_rgba(15,23,42,0.14),0_2px_8px_rgba(37,99,235,0.08)] ring-1 ring-slate-200/75 px-2 py-1.5 flex items-end justify-between">
       
       <!-- 1. Dashboard -->
-      <button type="button" onclick="switchTab('dashboard')" id="bnav-dashboard" class="bnav-item flex-1 flex flex-col items-center justify-center py-1 text-[#1d4ed8] font-bold transition-all active:scale-95 group cursor-pointer">
+      <button type="button" onclick="switchTab('dashboard')" id="bnav-dashboard" class="order-1 bnav-item flex-1 flex flex-col items-center justify-center py-1 text-[#1d4ed8] font-bold transition-all active:scale-95 group cursor-pointer">
         <div class="bnav-icon-wrap relative flex items-center justify-center w-10 h-8 rounded-xl bg-blue-600/12 text-[#1d4ed8] transition-all">
           <i data-lucide="home" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>
         </div>
         <span class="text-[10px] mt-0.5 tracking-tight font-extrabold text-[#1d4ed8] bnav-label">Beranda</span>
       </button>
 
-      <!-- 2. Izin/Sakit / Inbox -->
-      <button type="button" onclick="switchTab('izin')" id="bnav-izin" class="bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
+      <!-- 2. Izin/Sakit (Student slot 2) / Inbox (Admin Center FAB slot 3) -->
+      <button type="button" onclick="switchTab('izin')" id="bnav-izin" class="order-2 bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
         <div class="bnav-icon-wrap relative flex items-center justify-center w-10 h-8 rounded-xl text-slate-500 transition-all">
           <i data-lucide="file-plus-2" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>
         </div>
         <span class="text-[10px] mt-0.5 tracking-tight font-medium text-slate-500 bnav-label">Izin/Sakit</span>
       </button>
 
-      <!-- 3. CENTER ELEVATED FAB: Presensi / Data PKL -->
-      <button type="button" onclick="switchTab('presensi')" id="bnav-presensi" class="bnav-item flex-1 flex flex-col items-center justify-center -mt-6 pb-0.5 transition-all active:scale-95 group cursor-pointer">
+      <!-- 3. Presensi (Student Center FAB slot 3) / Data PKL (Admin slot 2) -->
+      <button type="button" onclick="switchTab('presensi')" id="bnav-presensi" class="order-3 bnav-item flex-1 flex flex-col items-center justify-center -mt-6 pb-0.5 transition-all active:scale-95 group cursor-pointer">
         <div class="bnav-icon-wrap bnav-center-fab relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#0F1B35] text-white shadow-[0_8px_22px_rgba(29,78,216,0.42)] ring-4 ring-white/95 transition-all duration-200 group-hover:scale-105">
           <i data-lucide="clock" class="w-6 h-6"></i>
         </div>
@@ -1883,7 +1883,7 @@
       </button>
 
       <!-- 4. Rekap Bulanan / Rekap Semua -->
-      <button type="button" onclick="switchTab('rekap')" id="bnav-rekap" class="bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
+      <button type="button" onclick="switchTab('rekap')" id="bnav-rekap" class="order-4 bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
         <div class="bnav-icon-wrap relative flex items-center justify-center w-10 h-8 rounded-xl text-slate-500 transition-all">
           <i data-lucide="calendar-check" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>
         </div>
@@ -1891,7 +1891,7 @@
       </button>
 
       <!-- 5. Pengaturan -->
-      <button type="button" onclick="switchTab('pengaturan')" id="bnav-pengaturan" class="bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
+      <button type="button" onclick="switchTab('pengaturan')" id="bnav-pengaturan" class="order-5 bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer">
         <div class="bnav-icon-wrap relative flex items-center justify-center w-10 h-8 rounded-xl text-slate-500 transition-all">
           <i data-lucide="settings" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>
         </div>
@@ -4680,7 +4680,8 @@
           navEl.classList.add('text-slate-300', 'font-semibold', 'hover:bg-white/8', 'hover:text-white');
         }
         if (bnavEl) {
-          const isCenterFab = (t === 'presensi');
+          const centerTabId = (currentUserRole === 'admin') ? 'izin' : 'presensi';
+          const isCenterFab = (t === centerTabId);
           const wrap = bnavEl.querySelector('.bnav-icon-wrap');
           const lbl = bnavEl.querySelector('.bnav-label');
           if (isCenterFab) {
@@ -4718,7 +4719,8 @@
         activeNav.classList.add('bg-[#1d4ed8]', 'text-white', 'font-bold', 'shadow-md', 'shadow-blue-600/30');
       }
       if (activeBnav) {
-        const isCenterFab = (tabId === 'presensi');
+        const centerTabId = (currentUserRole === 'admin') ? 'izin' : 'presensi';
+        const isCenterFab = (tabId === centerTabId);
         const wrap = activeBnav.querySelector('.bnav-icon-wrap');
         const lbl = activeBnav.querySelector('.bnav-label');
         if (isCenterFab) {
@@ -7481,16 +7483,62 @@
           : `<i data-lucide="file-plus-2" class="w-4 h-4 flex-shrink-0"></i><span class="truncate">Pengajuan Izin/Sakit</span>`;
       }
       const bnavIzin = document.getElementById('bnav-izin');
-      if (bnavIzin) {
-        const iconWrap = bnavIzin.querySelector('.bnav-icon-wrap') || bnavIzin.querySelector('div');
-        const spanTxt = bnavIzin.querySelector('.bnav-label') || bnavIzin.querySelector('span');
-        if (iconWrap) {
-          iconWrap.innerHTML = isAdm
-            ? `<i data-lucide="inbox" class="w-5 h-5 transition-transform group-hover:scale-110"></i>`
-            : `<i data-lucide="file-plus-2" class="w-5 h-5 transition-transform group-hover:scale-110"></i>`;
-        }
-        if (spanTxt) {
-          spanTxt.innerText = isAdm ? 'Inbox' : 'Izin/Sakit';
+      const bnavPresensiEl = document.getElementById('bnav-presensi');
+      const fabBtnCls = "order-3 bnav-item flex-1 flex flex-col items-center justify-center -mt-6 pb-0.5 transition-all active:scale-95 group cursor-pointer";
+      const fabWrapCls = "bnav-icon-wrap bnav-center-fab relative flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-br from-[#2563EB] via-[#1D4ED8] to-[#0F1B35] text-white shadow-[0_8px_22px_rgba(29,78,216,0.42)] ring-4 ring-white/95 transition-all duration-200 group-hover:scale-105";
+      const fabLblCls = "text-[10px] mt-1 tracking-tight font-bold text-[#0F172A] bnav-label";
+      const sideBtnCls = "order-2 bnav-item flex-1 flex flex-col items-center justify-center py-1 text-slate-500 font-medium transition-all active:scale-95 group cursor-pointer";
+      const sideWrapCls = "bnav-icon-wrap relative flex items-center justify-center w-10 h-8 rounded-xl text-slate-500 transition-all";
+      const sideLblCls = "text-[10px] mt-0.5 tracking-tight font-medium text-slate-500 bnav-label";
+
+      if (bnavIzin && bnavPresensiEl) {
+        const izinWrap = bnavIzin.querySelector('.bnav-icon-wrap') || bnavIzin.querySelector('div');
+        const izinLbl = bnavIzin.querySelector('.bnav-label') || bnavIzin.querySelector('span');
+        const presWrap = bnavPresensiEl.querySelector('.bnav-icon-wrap') || bnavPresensiEl.querySelector('div');
+        const presLbl = bnavPresensiEl.querySelector('.bnav-label') || bnavPresensiEl.querySelector('span');
+
+        if (isAdm) {
+          // Admin: Inbox di tengah menonjol (order-3 FAB), Data PKL di samping (order-2)
+          bnavIzin.className = fabBtnCls;
+          if (izinWrap) {
+            izinWrap.className = fabWrapCls;
+            izinWrap.innerHTML = `<i data-lucide="inbox" class="w-6 h-6"></i>`;
+          }
+          if (izinLbl) {
+            izinLbl.className = fabLblCls;
+            izinLbl.innerText = 'Inbox';
+          }
+
+          bnavPresensiEl.className = sideBtnCls;
+          if (presWrap) {
+            presWrap.className = sideWrapCls;
+            presWrap.innerHTML = `<i data-lucide="users" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>`;
+          }
+          if (presLbl) {
+            presLbl.className = sideLblCls;
+            presLbl.innerText = 'Data PKL';
+          }
+        } else {
+          // Siswa: Presensi di tengah menonjol (order-3 FAB), Izin/Sakit di samping (order-2)
+          bnavPresensiEl.className = fabBtnCls;
+          if (presWrap) {
+            presWrap.className = fabWrapCls;
+            presWrap.innerHTML = `<i data-lucide="clock" class="w-6 h-6"></i>`;
+          }
+          if (presLbl) {
+            presLbl.className = fabLblCls;
+            presLbl.innerText = 'Presensi';
+          }
+
+          bnavIzin.className = sideBtnCls;
+          if (izinWrap) {
+            izinWrap.className = sideWrapCls;
+            izinWrap.innerHTML = `<i data-lucide="file-plus-2" class="w-[19px] h-[19px] transition-transform group-hover:scale-110"></i>`;
+          }
+          if (izinLbl) {
+            izinLbl.className = sideLblCls;
+            izinLbl.innerText = 'Izin/Sakit';
+          }
         }
       }
 
