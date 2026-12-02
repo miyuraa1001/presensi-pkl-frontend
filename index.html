@@ -1063,6 +1063,59 @@
           <div class="space-y-3.5" id="inbox-approvals-list">
             <!-- Dynamically populated approvals -->
           </div>
+
+          <!-- ==================== PENGINGAT PRESENSI HARI INI & TEMPLATE WHATSAPP OTOMATIS ==================== -->
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center flex-shrink-0">
+                  <i data-lucide="bell-ring" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-extrabold text-sm sm:text-base text-[#0F172A] leading-tight">Pengingat Presensi Hari Ini</h4>
+                    <span id="inbox-reminder-count-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-amber-200/80 tabular-nums">0 Siswa</span>
+                  </div>
+                  <p class="text-xs text-[#64748B] mt-0.5 truncate">Siswa yang belum Clock IN / belum Clock OUT hari ini — ingatkan langsung via WhatsApp</p>
+                </div>
+              </div>
+              <button type="button" onclick="toggleWaTemplateEditor()" id="btn-toggle-wa-tpl" class="h-9 px-3.5 rounded-full bg-slate-50 hover:bg-blue-50 text-[#475569] hover:text-[#1d4ed8] border border-[#E2E8F0] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap flex-shrink-0">
+                <i data-lucide="message-square-text" class="w-3.5 h-3.5"></i>
+                <span>Atur Template WA</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Template Editor -->
+            <div id="wa-template-editor-box" class="hidden p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <p class="text-xs font-extrabold text-[#0F172A]">Template Pesan Pengingat WhatsApp</p>
+                <span class="text-[10px] font-mono text-[#64748B]">Variabel: {nama}, {nim}, {cabang}, {tanggal}, {jam_masuk}</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                  <label for="wa-tpl-belum-masuk" class="block text-[11px] font-bold text-[#EA580C] mb-1">Template Belum Absen Masuk (Clock IN)</label>
+                  <textarea id="wa-tpl-belum-masuk" rows="3" class="w-full p-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-[#0F172A] focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+                <div>
+                  <label for="wa-tpl-belum-pulang" class="block text-[11px] font-bold text-[#2563EB] mb-1">Template Belum Absen Pulang (Clock OUT)</label>
+                  <textarea id="wa-tpl-belum-pulang" rows="3" class="w-full p-2.5 rounded-xl border border-[#E2E8F0] bg-white text-xs text-[#0F172A] focus:ring-2 focus:ring-blue-500"></textarea>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="resetWaReminderTemplates()" class="h-8 px-3 rounded-lg bg-white hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] text-xs font-semibold cursor-pointer transition">
+                  Reset Default
+                </button>
+                <button type="button" onclick="saveWaReminderTemplates()" class="h-8 px-4 rounded-lg bg-[#1d4ed8] hover:bg-[#1e40af] text-white text-xs font-bold cursor-pointer transition shadow-xs">
+                  Simpan Template
+                </button>
+              </div>
+            </div>
+
+            <!-- Dynamic List of Students Missing Clock IN / Clock OUT Today -->
+            <div id="inbox-attendance-reminders-list" class="space-y-2.5">
+              <!-- Dynamically rendered -->
+            </div>
+          </div>
         </div>
       </section>
 
@@ -4646,14 +4699,25 @@
     }
 
     function updateInboxSidebarBadge(count) {
-      const badge = document.getElementById('nav-izin-badge');
-      if (!badge) return;
       const n = Number(count) || 0;
-      if (currentUserRole === 'admin' && n > 0) {
-        badge.innerText = n > 99 ? '99+' : String(n);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
+      const label = n > 99 ? '99+' : String(n);
+      const badge = document.getElementById('nav-izin-badge');
+      if (badge) {
+        if (currentUserRole === 'admin' && n > 0) {
+          badge.innerText = label;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const mobileBadge = document.getElementById('bnav-izin-badge');
+      if (mobileBadge) {
+        if (currentUserRole === 'admin' && n > 0) {
+          mobileBadge.innerText = label;
+          mobileBadge.classList.remove('hidden');
+        } else {
+          mobileBadge.classList.add('hidden');
+        }
       }
     }
 
@@ -7502,7 +7566,7 @@
           bnavIzin.className = fabBtnCls;
           if (izinWrap) {
             izinWrap.className = fabWrapCls;
-            izinWrap.innerHTML = `<i data-lucide="inbox" class="w-6 h-6"></i>`;
+            izinWrap.innerHTML = `<i data-lucide="inbox" class="w-6 h-6"></i><span id="bnav-izin-badge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-[#E60012] text-white text-[10px] font-extrabold ring-2 ring-white inline-flex items-center justify-center shadow-sm tabular-nums">0</span>`;
           }
           if (izinLbl) {
             izinLbl.className = fabLblCls;
@@ -8026,6 +8090,7 @@
           </div>
         `;
         if (window.lucide) lucide.createIcons();
+        if (typeof renderAdminAttendanceReminders === 'function') renderAdminAttendanceReminders();
         return;
       }
 
@@ -8169,6 +8234,202 @@
               <div>
                 ${statusDisplay}
               </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+      if (typeof renderAdminAttendanceReminders === 'function') renderAdminAttendanceReminders();
+    }
+
+    // --- 13.3B PENGINGAT PRESENSI HARI INI & TEMPLATE WHATSAPP OTOMATIS (ADMIN HRD) ---
+    const DEFAULT_WA_TPL_IN = "Halo {nama} (NIM: {nim}), pengingat dari HRD {cabang}: Anda tercatat belum melakukan presensi masuk (Clock IN) pada hari ini ({tanggal}). Mohon segera melakukan presensi melalui aplikasi Presensi PKL. Terima kasih.";
+    const DEFAULT_WA_TPL_OUT = "Halo {nama} (NIM: {nim}), pengingat dari HRD {cabang}: Anda tercatat sudah Clock IN pukul {jam_masuk} WIB namun belum melakukan presensi pulang (Clock OUT) pada hari ini ({tanggal}). Mohon segera melakukan Clock OUT sebelum meninggalkan area bengkel. Terima kasih.";
+
+    function getWaReminderTemplates() {
+      let tplIn = DEFAULT_WA_TPL_IN;
+      let tplOut = DEFAULT_WA_TPL_OUT;
+      try {
+        const saved = JSON.parse(localStorage.getItem('pkl_wa_reminder_templates') || '{}');
+        if (saved.belumMasuk) tplIn = saved.belumMasuk;
+        if (saved.belumPulang) tplOut = saved.belumPulang;
+      } catch (e) {}
+      return { belumMasuk: tplIn, belumPulang: tplOut };
+    }
+
+    function toggleWaTemplateEditor() {
+      const box = document.getElementById('wa-template-editor-box');
+      if (!box) return;
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        const tpls = getWaReminderTemplates();
+        const elIn = document.getElementById('wa-tpl-belum-masuk');
+        const elOut = document.getElementById('wa-tpl-belum-pulang');
+        if (elIn) elIn.value = tpls.belumMasuk;
+        if (elOut) elOut.value = tpls.belumPulang;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    function saveWaReminderTemplates() {
+      const elIn = document.getElementById('wa-tpl-belum-masuk');
+      const elOut = document.getElementById('wa-tpl-belum-pulang');
+      const belumMasuk = (elIn && elIn.value.trim()) || DEFAULT_WA_TPL_IN;
+      const belumPulang = (elOut && elOut.value.trim()) || DEFAULT_WA_TPL_OUT;
+      localStorage.setItem('pkl_wa_reminder_templates', JSON.stringify({ belumMasuk, belumPulang }));
+      const box = document.getElementById('wa-template-editor-box');
+      if (box) box.classList.add('hidden');
+      showAppToast("Template Tersimpan", "Template pesan pengingat WhatsApp berhasil diperbarui.", "success");
+    }
+
+    function resetWaReminderTemplates() {
+      localStorage.removeItem('pkl_wa_reminder_templates');
+      const elIn = document.getElementById('wa-tpl-belum-masuk');
+      const elOut = document.getElementById('wa-tpl-belum-pulang');
+      if (elIn) elIn.value = DEFAULT_WA_TPL_IN;
+      if (elOut) elOut.value = DEFAULT_WA_TPL_OUT;
+      showAppToast("Template Direset", "Template WhatsApp dikembalikan ke teks bawaan.", "info");
+    }
+
+    function buildWaReminderMessage(studentObj, reminderType, jamMasukStr) {
+      const tpls = getWaReminderTemplates();
+      const rawTpl = (reminderType === 'BELUM_PULANG') ? tpls.belumPulang : tpls.belumMasuk;
+      const now = new Date();
+      const tglIndo = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : { name: 'Astra Daihatsu Ahmad Yani' };
+
+      return rawTpl
+        .replace(/\{nama\}/gi, studentObj.nama || 'Peserta PKL')
+        .replace(/\{nim\}/gi, studentObj.nim || '-')
+        .replace(/\{cabang\}/gi, activeBranch.name || 'Astra Daihatsu')
+        .replace(/\{tanggal\}/gi, tglIndo)
+        .replace(/\{jam_masuk\}/gi, jamMasukStr || '-');
+    }
+
+    function formatWaPhone(rawPhone) {
+      let digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      if (!digits || digits.length < 8) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
+    function sendWaAttendanceReminder(nim, reminderType, jamMasukStr) {
+      const targetNim = String(nim || '').trim();
+      const student = getStudentsList().find(s => String(s.nim || '').trim() === targetNim) || { nama: 'Siswa PKL', nim: targetNim, phone: '' };
+      const msgText = buildWaReminderMessage(student, reminderType, jamMasukStr);
+      const waPhone = formatWaPhone(student.phone);
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msgText)}`
+        : `https://wa.me/?text=${encodeURIComponent(msgText)}`;
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!waPhone) {
+        showAppToast("Nomor WA Belum Diisi", `Pesan sudah disiapkan di WhatsApp — silakan pilih kontak ${student.nama} secara manual.`, "info");
+      }
+    }
+
+    function copyWaAttendanceReminder(nim, reminderType, jamMasukStr) {
+      const targetNim = String(nim || '').trim();
+      const student = getStudentsList().find(s => String(s.nim || '').trim() === targetNim) || { nama: 'Siswa PKL', nim: targetNim };
+      const msgText = buildWaReminderMessage(student, reminderType, jamMasukStr);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msgText).then(() => {
+          showAppToast("Teks Disalin", `Pesan pengingat untuk ${student.nama} berhasil disalin.`, "success");
+        }).catch(() => {});
+      }
+    }
+
+    function renderAdminAttendanceReminders() {
+      const container = document.getElementById('inbox-attendance-reminders-list');
+      const countBadge = document.getElementById('inbox-reminder-count-badge');
+      if (!container) return;
+
+      const students = getStudentsList();
+      const logs = getAttendanceLogs();
+      const approvals = getInboxApprovals();
+      const now = new Date();
+      const todayISO = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      const reminders = [];
+      students.forEach(s => {
+        const sNim = String(s.nim || '').trim();
+        if (!sNim) return;
+
+        // Lewati siswa yang hari ini memiliki izin/sakit aktif (Pending/Disetujui)
+        const hasActivePermitToday = approvals.some(a => {
+          const aNim = String(a.nim || '').trim();
+          const aTgl = String(normalizeSheetDate(a.tanggal) || a.tanggal || '').trim().slice(0, 10);
+          const aSt = String(a.status || 'Pending').trim().toLowerCase();
+          return aNim === sNim && aTgl === todayISO && aSt !== 'ditolak' && aSt !== 'rejected';
+        });
+        if (hasActivePermitToday) return;
+
+        const sLogsToday = logs.filter(l => String(l.tanggal || '').slice(0, 10) === todayISO && String(l.nim || '').trim() === sNim);
+        const hasIn = sLogsToday.find(l => l.tipe === 'IN');
+        const hasOut = sLogsToday.find(l => l.tipe === 'OUT');
+
+        if (!hasIn) {
+          reminders.push({ student: s, type: 'BELUM_MASUK', jamMasuk: '' });
+        } else if (hasIn && !hasOut) {
+          reminders.push({ student: s, type: 'BELUM_PULANG', jamMasuk: hasIn.waktu || '' });
+        }
+      });
+
+      if (countBadge) {
+        countBadge.innerText = `${reminders.length} Siswa`;
+        countBadge.className = reminders.length > 0
+          ? "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-amber-200/80 tabular-nums"
+          : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 tabular-nums";
+      }
+
+      if (reminders.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 px-4 text-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0]">
+            <p class="text-xs font-bold text-[#059669]">Semua Siswa Sudah Lengkap Presensi Hari Ini</p>
+            <p class="text-[11px] text-[#64748B] mt-0.5">Tidak ada siswa PKL yang perlu diingatkan saat ini.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = reminders.map(r => {
+        const s = r.student;
+        const safeNimAttr = escapeJsAttr(s.nim || '');
+        const safeJamAttr = escapeJsAttr(r.jamMasuk || '');
+        const initials = escapeHtml((s.nama || 'P').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase());
+        const statusPill = r.type === 'BELUM_MASUK'
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-amber-200/80 whitespace-nowrap"><i data-lucide="alert-circle" class="w-3 h-3"></i> Belum Absen Masuk</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80 whitespace-nowrap"><i data-lucide="clock" class="w-3 h-3"></i> Belum Pulang (IN: ${escapeHtml(r.jamMasuk)})</span>`;
+
+        return `
+          <div class="p-3 sm:px-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full bg-[#0F1B35] text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+                ${initials}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <p class="text-xs sm:text-[13px] font-bold text-[#0F172A] truncate">${escapeHtml(s.nama || '-')}</p>
+                  <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB]">#${escapeHtml(s.nim || '-')}</span>
+                  ${statusPill}
+                </div>
+                <p class="text-[11px] text-[#64748B] truncate mt-0.5">${escapeHtml(s.instansi || '-')}${s.phone && s.phone !== '-' ? ' • WA: ' + escapeHtml(s.phone) : ''}</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button type="button" onclick="copyWaAttendanceReminder('${safeNimAttr}', '${r.type}', '${safeJamAttr}')" class="h-8 px-3 rounded-full bg-white hover:bg-slate-100 text-[#475569] border border-[#E2E8F0] text-[11px] font-bold inline-flex items-center justify-center gap-1 transition cursor-pointer" title="Salin teks pengingat">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Salin</span>
+              </button>
+              <button type="button" onclick="sendWaAttendanceReminder('${safeNimAttr}', '${r.type}', '${safeJamAttr}')" class="flex-1 sm:flex-none h-8 px-3.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white text-[11px] font-bold inline-flex items-center justify-center gap-1.5 shadow-xs transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                <span>Ingatkan via WA</span>
+              </button>
             </div>
           </div>
         `;
