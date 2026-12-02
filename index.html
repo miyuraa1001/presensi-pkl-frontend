@@ -1324,6 +1324,7 @@
                   <th class="py-3.5 px-4">Status Kehadiran</th>
                   <th class="py-3.5 px-4">Clock IN (Masuk)</th>
                   <th class="py-3.5 px-4">Clock OUT (Pulang)</th>
+                  <th class="py-3.5 px-4">Ketepatan Waktu</th>
                   <th class="py-3.5 px-4">Durasi Kerja</th>
                   <th class="py-3.5 px-4">Radius Presensi</th>
                   <th class="py-3.5 px-4 text-center">Verifikasi</th>
@@ -5857,6 +5858,104 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    function formatDiffMinutesIndo(totalMins) {
+      const absM = Math.abs(Math.round(totalMins));
+      const h = Math.floor(absM / 60);
+      const m = absM % 60;
+      if (h > 0 && m > 0) return `${h} jam ${m} mnt`;
+      if (h > 0) return `${h} jam`;
+      return `${m} mnt`;
+    }
+
+    function parseHHMMToMinutes(timeStr) {
+      if (!timeStr || timeStr === '-' || timeStr === '--:--') return null;
+      const m = String(timeStr).trim().match(/(\d{1,2})[:.](\d{2})/);
+      if (!m) return null;
+      const hh = parseInt(m[1], 10);
+      const mm = parseInt(m[2], 10);
+      if (isNaN(hh) || isNaN(mm)) return null;
+      return hh * 60 + mm;
+    }
+
+    /**
+     * Evaluasi ketepatan waktu kehadiran PKL:
+     * - Jam Masuk patokan: 08:00 (Senin–Sabtu)
+     * - Jam Pulang patokan: 16:00 (Senin–Jumat), 12:00 (Sabtu)
+     */
+    function evaluateAttendancePunctuality(tanggalISO, inTime, outTime, kategori) {
+      if (kategori !== 'Hadir') {
+        return {
+          inStatus: 'NONE', inLabel: '-', inBadgeHtml: '<span class="text-xs font-semibold text-slate-400">-</span>',
+          outStatus: 'NONE', outLabel: '', outBadgeHtml: '',
+          pdfText: '-', targetOutStr: '16:00', isSaturday: false
+        };
+      }
+
+      let isSaturday = false;
+      if (tanggalISO && /^\d{4}-\d{2}-\d{2}/.test(String(tanggalISO))) {
+        const parts = String(tanggalISO).slice(0, 10).split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (!isNaN(dt.getTime())) isSaturday = (dt.getDay() === 6);
+      } else {
+        const dt = new Date(tanggalISO);
+        if (!isNaN(dt.getTime())) isSaturday = (dt.getDay() === 6);
+      }
+
+      const TARGET_IN = 8 * 60; // 08:00
+      const TARGET_OUT = isSaturday ? (12 * 60) : (16 * 60); // Sabtu 12:00, hari lain 16:00
+      const targetOutStr = isSaturday ? '12:00' : '16:00';
+
+      const inMins = parseHHMMToMinutes(inTime);
+      const outMins = parseHHMMToMinutes(outTime);
+
+      let inStatus = 'NONE', inLabel = '-', inBadgeHtml = '<span class="text-xs text-slate-400">-</span>';
+      if (inMins !== null) {
+        const diffIn = inMins - TARGET_IN; // >0 telat, <0 lebih awal, 0 tepat waktu
+        if (diffIn > 0) {
+          inStatus = 'TELAT';
+          inLabel = `Telat ${formatDiffMinutesIndo(diffIn)}`;
+          inBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-[#DC2626] border border-red-200/80 whitespace-nowrap"><i data-lucide="alarm-clock" class="w-3 h-3 text-[#DC2626]"></i> ${inLabel}</span>`;
+        } else if (diffIn < 0) {
+          inStatus = 'AWAL';
+          inLabel = `Lebih Awal ${formatDiffMinutesIndo(diffIn)}`;
+          inBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#ECFDF5] text-[#059669] border border-emerald-200/80 whitespace-nowrap"><i data-lucide="zap" class="w-3 h-3 text-[#059669]"></i> ${inLabel}</span>`;
+        } else {
+          inStatus = 'TEPAT';
+          inLabel = 'Tepat Waktu';
+          inBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-blue-200/80 whitespace-nowrap"><i data-lucide="check-circle-2" class="w-3 h-3 text-[#2563EB]"></i> Tepat Waktu</span>`;
+        }
+      }
+
+      let outStatus = 'NONE', outLabel = '', outBadgeHtml = '';
+      if (outMins !== null) {
+        const diffOut = outMins - TARGET_OUT; // <0 pulang lebih awal, >=0 sesuai jadwal
+        if (diffOut < 0) {
+          outStatus = 'PULANG_AWAL';
+          outLabel = `Pulang Awal ${formatDiffMinutesIndo(diffOut)}`;
+          outBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-[#EA580C] border border-orange-200/80 whitespace-nowrap"><i data-lucide="log-out" class="w-3 h-3 text-[#EA580C]"></i> ${outLabel}</span>`;
+        } else if (diffOut > 0) {
+          outStatus = 'PULANG_LEBIH';
+          outLabel = `Pulang Tepat (+${formatDiffMinutesIndo(diffOut)})`;
+          outBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80 whitespace-nowrap">Pulang Tepat (+${formatDiffMinutesIndo(diffOut)})</span>`;
+        } else {
+          outStatus = 'PULANG_TEPAT';
+          outLabel = `Pulang Tepat (${targetOutStr})`;
+          outBadgeHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200/80 whitespace-nowrap">Pulang Tepat (${targetOutStr})</span>`;
+        }
+      }
+
+      const pdfParts = [];
+      if (inLabel && inLabel !== '-') pdfParts.push(inLabel);
+      if (outLabel) pdfParts.push(outLabel);
+
+      return {
+        inStatus, inLabel, inBadgeHtml,
+        outStatus, outLabel, outBadgeHtml,
+        pdfText: pdfParts.length > 0 ? pdfParts.join('\n') : '-',
+        targetOutStr, isSaturday
+      };
+    }
+
     function renderRekapTable() {
       const filterEl = document.getElementById('rekap-filter-kategori');
       const filter = filterEl ? filterEl.value : 'ALL';
@@ -6101,7 +6200,7 @@
 
       if (combined.length === 0) {
         if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7">${emptyHtml}</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8">${emptyHtml}</td></tr>`;
         }
         if (mobileCards) {
           mobileCards.innerHTML = emptyHtml;
@@ -6344,6 +6443,12 @@
         const safeItemNim = escapeHtml(item.nim || '');
         const safeItemKet = escapeHtml(item.keterangan || '-');
 
+        // 7. Evaluasi Ketepatan Waktu (Patokan Masuk 08:00; Pulang 16:00 Senin–Jumat / 12:00 Sabtu)
+        const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
+        const punctualityDesktop = item.kategori === 'Hadir'
+          ? `<div class="flex flex-col gap-1 items-start">${punct.inBadgeHtml}${punct.outBadgeHtml ? punct.outBadgeHtml : ''}</div>`
+          : `<span class="text-xs font-semibold text-slate-400">-</span>`;
+
         // A. Render Desktop Table Row (Clock In & Clock Out Berdampingan 1 Baris)
         if (tbody) {
           const tr = document.createElement('tr');
@@ -6369,6 +6474,9 @@
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               ${clockOutDesktop}
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              ${punctualityDesktop}
             </td>
             <td class="py-3.5 px-4 whitespace-nowrap">
               ${durationDesktop}
@@ -6433,6 +6541,13 @@
                 </p>
               </div>
             </div>
+
+            ${item.kategori === 'Hadir' ? `
+            <!-- Badge Ketepatan Waktu (Masuk 08:00 / Pulang 16:00 | Sabtu 12:00) -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${punct.inBadgeHtml}
+              ${punct.outBadgeHtml ? punct.outBadgeHtml : ''}
+            </div>` : ''}
 
             <!-- Footer Kartu: Durasi Total & Verifikasi -->
             <div class="flex items-center justify-between text-xs">
@@ -7269,7 +7384,7 @@
         };
 
         if (isSingleStudent) {
-          headCols = [['No', 'Hari & Tanggal', 'Status Kehadiran', 'Jam Masuk', 'Jam Pulang', 'Durasi', 'Keterangan']];
+          headCols = [['No', 'Hari & Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Ketepatan', 'Durasi', 'Keterangan']];
           bodyRows = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
@@ -7277,8 +7392,9 @@
             else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
             else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
 
+            const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
             const ket = item.kategori === 'Hadir'
-              ? (item.inJarak !== null ? `Radius IN ${item.inJarak}m` + (item.outJarak !== null ? ` / OUT ${item.outJarak}m` : '') : 'Valid Bengkel')
+              ? (item.inJarak !== null ? `IN ${item.inJarak}m` + (item.outJarak !== null ? ` / OUT ${item.outJarak}m` : '') : 'Valid Bengkel')
               : (item.keterangan || '-');
 
             return [
@@ -7287,27 +7403,31 @@
               item.statusText || item.kategori || '-',
               jamIn,
               jamOut,
+              punct.pdfText,
               item.duration || '-',
               ket
             ];
           });
           colStyles = {
-            0: { cellWidth: 9, halign: 'center' },
-            1: { cellWidth: 37 },
-            2: { cellWidth: 28 },
-            3: { cellWidth: 21, halign: 'center' },
-            4: { cellWidth: 24, halign: 'center' },
-            5: { cellWidth: 22, halign: 'center' },
-            6: { cellWidth: 41 }
+            0: { cellWidth: 8, halign: 'center' },
+            1: { cellWidth: 34 },
+            2: { cellWidth: 24 },
+            3: { cellWidth: 19, halign: 'center' },
+            4: { cellWidth: 21, halign: 'center' },
+            5: { cellWidth: 36 },
+            6: { cellWidth: 18, halign: 'center' },
+            7: { cellWidth: 22 }
           };
         } else {
-          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status Kehadiran', 'Jam Masuk', 'Jam Pulang', 'Durasi']];
+          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status', 'Jam Masuk', 'Jam Pulang', 'Ketepatan', 'Durasi']];
           bodyRows = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
             if (item.outTime && item.outTime !== '-') jamOut = `${item.outTime} WIB`;
             else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
             else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
+
+            const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
 
             return [
               String(idx + 1),
@@ -7316,22 +7436,24 @@
               item.statusText || item.kategori || '-',
               jamIn,
               jamOut,
+              punct.pdfText,
               item.duration || '-'
             ];
           });
           colStyles = {
-            0: { cellWidth: 9, halign: 'center' },
-            1: { cellWidth: 28 },
-            2: { cellWidth: 43 },
-            3: { cellWidth: 31 },
-            4: { cellWidth: 22, halign: 'center' },
-            5: { cellWidth: 25, halign: 'center' },
-            6: { cellWidth: 24, halign: 'center' }
+            0: { cellWidth: 8, halign: 'center' },
+            1: { cellWidth: 24 },
+            2: { cellWidth: 38 },
+            3: { cellWidth: 24 },
+            4: { cellWidth: 18, halign: 'center' },
+            5: { cellWidth: 20, halign: 'center' },
+            6: { cellWidth: 32 },
+            7: { cellWidth: 18, halign: 'center' }
           };
         }
 
         if (bodyRows.length === 0) {
-          bodyRows = [['-', 'Tidak ada data kehadiran pada periode yang dipilih.', '', '', '', '', '']];
+          bodyRows = [['-', 'Tidak ada data kehadiran pada periode yang dipilih.', '', '', '', '', '', '']];
         }
 
         doc.autoTable({
