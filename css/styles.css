@@ -156,3 +156,40 @@
         box-shadow: none !important;
       }
     }
+
+    /* ==================== iOS SAFARI & STANDALONE PWA REFINEMENTS ==================== */
+    html, body {
+      min-height: 100dvh;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Safe Area Atas (Notch / Dynamic Island) pada Mobile & PWA Standalone iOS */
+    @media (max-width: 767px) {
+      header.sticky {
+        padding-top: env(safe-area-inset-top, 0px);
+        height: auto !important;
+        min-height: calc(64px + env(safe-area-inset-top, 0px));
+      }
+    }
+
+    /* Prefix -webkit-backdrop-filter eksplisit untuk Glassmorphism Navbar di Safari iOS */
+    #mobile-bottom-nav > div {
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      backdrop-filter: blur(20px) saturate(160%);
+    }
+
+    /* Cegah auto-zoom Safari iOS saat fokus input tanpa mengubah tampilan Android/Desktop */
+    @supports (-webkit-touch-callout: none) {
+      @media (max-width: 767px) {
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="search"],
+        textarea,
+        select {
+          font-size: 16px !important;
+        }
+      }
+    }
