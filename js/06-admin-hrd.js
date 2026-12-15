@@ -84,9 +84,10 @@
       // Menu Tab 2: Presensi -> Data Siswa PKL (Admin) vs Presensi (Student)
       const navPresensi = document.getElementById('nav-presensi');
       if (navPresensi) {
+        navPresensi.title = isAdm ? 'Data Siswa PKL' : 'Presensi';
         navPresensi.innerHTML = isAdm
-          ? `<i data-lucide="users" class="w-4 h-4"></i><span>Data Siswa PKL</span>`
-          : `<i data-lucide="clock" class="w-4 h-4"></i><span>Presensi</span>`;
+          ? `<i data-lucide="users" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Data Siswa PKL</span>`
+          : `<i data-lucide="clock" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Presensi</span>`;
       }
       const bnavPresensi = document.getElementById('bnav-presensi');
       if (bnavPresensi) {
@@ -103,9 +104,10 @@
       // Menu Tab 3: Izin/Sakit -> Inbox (Admin + red notification counter) vs Pengajuan Izin/Sakit (Student)
       const navIzin = document.getElementById('nav-izin');
       if (navIzin) {
+        navIzin.title = isAdm ? 'Inbox Persetujuan' : 'Pengajuan Izin/Sakit';
         navIzin.innerHTML = isAdm
-          ? `<i data-lucide="inbox" class="w-4 h-4 flex-shrink-0"></i><span class="truncate">Inbox Persetujuan</span><span id="nav-izin-badge" class="hidden ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[#E60012] text-white text-[10px] font-extrabold inline-flex items-center justify-center shadow-xs tabular-nums">0</span>`
-          : `<i data-lucide="file-plus-2" class="w-4 h-4 flex-shrink-0"></i><span class="truncate">Pengajuan Izin/Sakit</span>`;
+          ? `<i data-lucide="inbox" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Inbox Persetujuan</span><span id="nav-izin-badge" class="hidden ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[#E60012] text-white text-[10px] font-extrabold inline-flex items-center justify-center shadow-xs tabular-nums">0</span>`
+          : `<i data-lucide="file-plus-2" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Pengajuan Izin/Sakit</span>`;
       }
       const bnavIzin = document.getElementById('bnav-izin');
       const bnavPresensiEl = document.getElementById('bnav-presensi');
@@ -170,9 +172,10 @@
       // Menu Tab 4: Rekap
       const navRekap = document.getElementById('nav-rekap');
       if (navRekap) {
+        navRekap.title = isAdm ? 'Rekap Seluruh PKL' : 'Rekap Bulanan';
         navRekap.innerHTML = isAdm
-          ? `<i data-lucide="clipboard-list" class="w-4 h-4"></i><span>Rekap Seluruh PKL</span>`
-          : `<i data-lucide="calendar-check" class="w-4 h-4"></i><span>Rekap Bulanan</span>`;
+          ? `<i data-lucide="clipboard-list" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Rekap Seluruh PKL</span>`
+          : `<i data-lucide="calendar-check" class="w-[18px] h-[18px] flex-shrink-0"></i><span class="sidebar-label truncate">Rekap Bulanan</span>`;
       }
       const bnavRekap = document.getElementById('bnav-rekap');
       if (bnavRekap) {

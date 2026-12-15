@@ -141,19 +141,70 @@
       display: none;
     }
 
-    /* Smooth Desktop Collapsible Sidebar */
+    /* Smooth Desktop Collapsible Mini Icon-Rail Sidebar */
     #sidebar {
-      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+      transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
     @media (min-width: 768px) {
       #sidebar.sidebar-collapsed {
-        width: 0 !important;
-        min-width: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-        opacity: 0;
-        pointer-events: none;
-        box-shadow: none !important;
+        width: 76px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+      }
+      #sidebar.sidebar-collapsed .sidebar-label,
+      #sidebar.sidebar-collapsed .sidebar-section-label {
+        display: none !important;
+      }
+      #sidebar.sidebar-collapsed .sidebar-header {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding-bottom: 14px;
+      }
+      #sidebar.sidebar-collapsed .sidebar-brand-group {
+        justify-content: center;
+      }
+      #sidebar.sidebar-collapsed #nav-container {
+        margin-top: 14px;
+      }
+      #sidebar.sidebar-collapsed .nav-item {
+        width: 46px;
+        height: 44px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 !important;
+        justify-content: center;
+        border-radius: 14px;
+      }
+      #sidebar.sidebar-collapsed #nav-izin-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        margin-left: 0 !important;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        font-size: 9px;
+        box-shadow: 0 0 0 2px #0F1B35;
+      }
+      #sidebar.sidebar-collapsed .sidebar-gps-pill {
+        width: 46px;
+        height: 34px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 !important;
+        justify-content: center;
+        border-radius: 9999px;
+      }
+      #sidebar.sidebar-collapsed .sidebar-logout-btn {
+        width: 46px;
+        height: 42px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0 !important;
+        justify-content: center;
+        border-radius: 14px;
       }
     }
 
