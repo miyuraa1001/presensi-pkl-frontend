@@ -595,7 +595,7 @@
       const select = document.getElementById('manual-att-student');
       if (!select) return;
 
-      const students = getStudentsList();
+      const students = getStudentsList().filter(s => String(s.statusRole || '').toLowerCase() !== 'admin');
       select.innerHTML = students.map(s => `<option value="${escapeHtml(s.nim)}">${escapeHtml(s.nama)} (${escapeHtml(s.nim)})</option>`).join('');
       if (preselectedNim) select.value = preselectedNim;
 
@@ -605,8 +605,17 @@
 
       const dateInp = document.getElementById('manual-att-date');
       const timeInp = document.getElementById('manual-att-time');
-      if (dateInp) dateInp.value = todayISO;
-      if (timeInp) timeInp.value = timeStr;
+      const notesInp = document.getElementById('manual-att-notes');
+      if (dateInp) {
+        dateInp.value = todayISO;
+        dateInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (timeInp) {
+        timeInp.value = timeStr;
+        timeInp.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      if (notesInp) notesInp.value = '';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
 
       document.getElementById('modal-manual-attendance').classList.remove('hidden');
       if (window.lucide) lucide.createIcons();
@@ -616,63 +625,101 @@
       document.getElementById('modal-manual-attendance').classList.add('hidden');
     }
 
-    function handleSaveManualAttendance(e) {
+    async function handleSaveManualAttendance(e) {
       e.preventDefault();
-      const nim = document.getElementById('manual-att-student').value;
-      const tipe = document.getElementById('manual-att-type').value;
-      const waktu = document.getElementById('manual-att-time').value;
-      const tanggal = document.getElementById('manual-att-date').value;
-      const notes = document.getElementById('manual-att-notes').value.trim();
+      const nim = String(document.getElementById('manual-att-student').value || '').trim();
+      const tipe = String(document.getElementById('manual-att-type').value || 'IN').trim().toUpperCase();
+      const waktuRaw = String(document.getElementById('manual-att-time').value || '').trim();
+      const tanggalRaw = String(document.getElementById('manual-att-date').value || '').trim();
+      const notes = String(document.getElementById('manual-att-notes').value || '').trim();
+
+      const tanggal = String(normalizeSheetDate(tanggalRaw) || tanggalRaw).trim().slice(0, 10);
+      const waktu = normalizeSheetTime(waktuRaw);
+
+      if (!nim || !tanggal || !waktu || waktu === '-') {
+        showAppAlert("Pilih siswa, tanggal, dan jam presensi dengan benar!", "Perhatian", "warning");
+        return;
+      }
 
       const students = getStudentsList();
-      const st = students.find(s => String(s.nim || '').trim() === String(nim || '').trim()) || { nama: 'Siswa PKL', instansi: '-' };
+      const st = students.find(s => String(s.nim || '').trim() === nim) || { nama: 'Siswa PKL', instansi: '-' };
 
-      const logs = getAttendanceLogs();
-      const newLog = {
-        logId: 'MANUAL_' + Date.now(),
-        nim: String(nim || '').trim(),
-        nama: st.nama,
-        instansi: st.instansi || '-',
-        tanggal: tanggal,
-        waktu: waktu,
-        tipe: tipe,
-        jarak: 0,
-        statusRadius: 'Verifikasi Manual HR',
-        lat: workshopConfig.lat,
-        lng: workshopConfig.lng,
-        address: 'Workshop Astra Daihatsu A. Yani (Input Manual HR: ' + (notes || 'Dispensasi') + ')',
-        photoUrl: '-'
-      };
+      const btn = document.getElementById('btn-save-manual-att');
+      const oldBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan ke Database...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
 
-      logs.push(newLog);
-      localStorage.setItem('pkl_logs_presensi', JSON.stringify(logs));
+      try {
+        const res = await fetch('/api/presensi', {
+          method: 'POST',
+          mode: 'same-origin',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'presensi_manual',
+            nim: nim,
+            nama: st.nama,
+            instansi: st.instansi || '-',
+            tipe: tipe,
+            waktu: waktu,
+            tanggal: tanggal,
+            catatan: notes,
+            sessionToken: getAuthSessionToken(),
+            directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+          })
+        });
 
-      // Kirim sinkronisasi ke backend via Vercel Proxy
-      fetch('/api/presensi', {
-        method: 'POST',
-        mode: 'same-origin',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'presensi_manual',
-          nim: String(nim || '').trim(),
+        let result = null;
+        try { result = await res.json(); } catch (parseErr) {}
+
+        if (!res.ok || !result || result.status !== 'success') {
+          showAppAlert(
+            (result && result.message) || `Gagal menyimpan presensi manual ke Google Sheets (HTTP ${res.status}). Pastikan sesi Admin aktif dan Code.gs terbaru sudah di-deploy.`,
+            "Gagal Catat Presensi Manual",
+            "error"
+          );
+          return;
+        }
+
+        const logs = getAttendanceLogs();
+        const newLog = {
+          logId: result.logId || ('MANUAL_' + Date.now()),
+          nim: nim,
           nama: st.nama,
           instansi: st.instansi || '-',
-          tipe: tipe,
-          waktu: waktu,
           tanggal: tanggal,
-          catatan: notes,
-          sessionToken: getAuthSessionToken(),
-          directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
-        })
-      }).catch(err => console.warn('GAS manual att sync error:', err));
+          waktu: waktu,
+          tipe: tipe,
+          jarak: 0,
+          statusRadius: 'Disetujui Manual HR',
+          lat: workshopConfig.lat,
+          lng: workshopConfig.lng,
+          address: 'Workshop Astra Daihatsu A. Yani (Input Manual HR: ' + (notes || 'Dispensasi') + ')',
+          photoUrl: '-'
+        };
 
-      closeManualAttendanceModal();
-      renderDashboardStats();
-      renderRekapTable();
-      renderAdminRecentAttendance();
-      renderAdminStudentsTable();
-      showAppToast("Presensi Dicatat", `Presensi ${tipe} untuk ${st.nama} berhasil disimpan.`, "success");
+        logs.push(newLog);
+        localStorage.setItem('pkl_logs_presensi', JSON.stringify(logs));
+
+        closeManualAttendanceModal();
+        renderDashboardStats();
+        renderRekapTable();
+        renderAdminRecentAttendance();
+        renderAdminStudentsTable();
+        if (typeof renderAdminAttendanceReminders === 'function') renderAdminAttendanceReminders();
+        showAppToast("Presensi Manual Tersimpan", `Presensi ${tipe} (${tanggal} • ${waktu} WIB) untuk ${st.nama} berhasil disimpan ke database.`, "success");
+      } catch (err) {
+        showAppAlert("Gagal terhubung ke server untuk menyimpan presensi manual: " + err.message, "Koneksi Bermasalah", "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
     }
 
     // =========================================================================

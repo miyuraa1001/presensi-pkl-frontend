@@ -2466,10 +2466,11 @@
         </div>
 
         <div class="flex gap-2 pt-2">
-          <button type="submit" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition">
-            Catat Presensi
+          <button type="submit" id="btn-save-manual-att" class="flex-1 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 disabled:cursor-wait">
+            <i data-lucide="check-circle" class="w-4 h-4"></i>
+            <span>Catat Presensi</span>
           </button>
-          <button type="button" onclick="closeManualAttendanceModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition">
+          <button type="button" onclick="closeManualAttendanceModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl transition cursor-pointer">
             Batal
           </button>
         </div>

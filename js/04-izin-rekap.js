@@ -604,27 +604,33 @@
       const dailyMap = {};
 
       presensiLogs.forEach(p => {
-        if (currentUserRole !== 'admin' && p.nim && currentUser.nim && currentUser.nim !== '-' && String(p.nim).trim() !== String(currentUser.nim).trim()) {
+        const pNim = String(p.nim || '').trim();
+        const pTgl = String(normalizeSheetDate(p.tanggal) || p.tanggal || '').trim().slice(0, 10);
+        const pTipe = String(p.tipe || '').trim().toUpperCase();
+        const pWaktu = normalizeSheetTime(p.waktu);
+        if (!pTgl) return;
+        if (currentUserRole !== 'admin' && pNim && currentUser.nim && currentUser.nim !== '-' && pNim !== String(currentUser.nim).trim()) {
           return;
         }
-        const groupKey = (currentUserRole === 'admin' ? (p.nim || 'self') : 'self') + '_' + p.tanggal;
+        const groupKey = (currentUserRole === 'admin' ? (pNim || 'self') : 'self') + '_' + pTgl;
         if (!dailyMap[groupKey]) {
           dailyMap[groupKey] = {
-            tanggal: p.tanggal,
-            nim: p.nim || currentUser.nim,
+            tanggal: pTgl,
+            nim: pNim || currentUser.nim,
             nama: p.nama || currentUser.nama,
             kategori: 'Hadir',
             inLog: null,
             outLog: null
           };
         }
-        if (p.tipe === 'IN') {
-          if (!dailyMap[groupKey].inLog || p.waktu < dailyMap[groupKey].inLog.waktu) {
-            dailyMap[groupKey].inLog = p;
+        const normLog = { ...p, nim: pNim, tanggal: pTgl, tipe: pTipe, waktu: pWaktu };
+        if (pTipe === 'IN') {
+          if (!dailyMap[groupKey].inLog || pWaktu < dailyMap[groupKey].inLog.waktu) {
+            dailyMap[groupKey].inLog = normLog;
           }
-        } else if (p.tipe === 'OUT') {
-          if (!dailyMap[groupKey].outLog || p.waktu > dailyMap[groupKey].outLog.waktu) {
-            dailyMap[groupKey].outLog = p;
+        } else if (pTipe === 'OUT') {
+          if (!dailyMap[groupKey].outLog || pWaktu > dailyMap[groupKey].outLog.waktu) {
+            dailyMap[groupKey].outLog = normLog;
           }
         }
       });
