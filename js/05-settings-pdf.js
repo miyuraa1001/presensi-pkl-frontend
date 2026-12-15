@@ -677,10 +677,10 @@
 
       try {
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'letter' });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
-        const marginX = 12;
+        const marginX = 10;
         const contentW = pageW - marginX * 2;
 
         const monthsFull = {
@@ -727,7 +727,7 @@
 
         doc.setFontSize(7.5);
         doc.setTextColor(60, 60, 60);
-        const addrLines = doc.splitTextToSize(activeBranch.address || 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119', 165);
+        const addrLines = doc.splitTextToSize(activeBranch.address || 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119', 112);
         doc.text(addrLines[0] || '', textStartX, 23.2);
 
         // Badge kanan atas "LAPORAN RESMI PKL" (monokrom hitam-putih)
@@ -783,10 +783,10 @@
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${periodeLabel}`, colLeftX + 24, boxY + 16.9);
 
           doc.setFont('helvetica', 'bold'); doc.text('Asal Sekolah', colRightX, boxY + 5.5);
-          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 52)}`, colRightX + 27, boxY + 5.5);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 36)}`, colRightX + 27, boxY + 5.5);
 
           doc.setFont('helvetica', 'bold'); doc.text('Program Keahlian', colRightX, boxY + 11.2);
-          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 52)}`, colRightX + 27, boxY + 11.2);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 36)}`, colRightX + 27, boxY + 11.2);
 
           doc.setFont('helvetica', 'bold'); doc.text('Ringkasan', colRightX, boxY + 16.9);
           doc.setFont('helvetica', 'normal');
@@ -871,17 +871,17 @@
             ];
           });
           colStyles = {
-            0: { cellWidth: 9, halign: 'center' },
-            1: { cellWidth: 34 },
-            2: { cellWidth: 24 },
-            3: { cellWidth: 20, halign: 'center' },
-            4: { cellWidth: 30 },
-            5: { cellWidth: 22, halign: 'center' },
-            6: { cellWidth: 30 },
-            7: { cellWidth: 21, halign: 'center' },
-            8: { cellWidth: 21, halign: 'center' },
-            9: { cellWidth: 21, halign: 'center' },
-            10: { cellWidth: 41 }
+            0: { cellWidth: 7, halign: 'center' },
+            1: { cellWidth: 24 },
+            2: { cellWidth: 18 },
+            3: { cellWidth: 14.5, halign: 'center' },
+            4: { cellWidth: 21 },
+            5: { cellWidth: 15, halign: 'center' },
+            6: { cellWidth: 21 },
+            7: { cellWidth: 14, halign: 'center' },
+            8: { cellWidth: 14.5, halign: 'center' },
+            9: { cellWidth: 15, halign: 'center' },
+            10: { cellWidth: 31.9 }
           };
         } else {
           headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi']];
@@ -913,17 +913,17 @@
             ];
           });
           colStyles = {
-            0: { cellWidth: 9, halign: 'center' },
-            1: { cellWidth: 24 },
-            2: { cellWidth: 44 },
-            3: { cellWidth: 25 },
-            4: { cellWidth: 20, halign: 'center' },
-            5: { cellWidth: 32 },
-            6: { cellWidth: 22, halign: 'center' },
-            7: { cellWidth: 32 },
-            8: { cellWidth: 21, halign: 'center' },
-            9: { cellWidth: 21, halign: 'center' },
-            10: { cellWidth: 23, halign: 'center' }
+            0: { cellWidth: 7, halign: 'center' },
+            1: { cellWidth: 19 },
+            2: { cellWidth: 30.9 },
+            3: { cellWidth: 19 },
+            4: { cellWidth: 15, halign: 'center' },
+            5: { cellWidth: 22 },
+            6: { cellWidth: 15.5, halign: 'center' },
+            7: { cellWidth: 22 },
+            8: { cellWidth: 15, halign: 'center' },
+            9: { cellWidth: 15.5, halign: 'center' },
+            10: { cellWidth: 15, halign: 'center' }
           };
         }
 
@@ -939,17 +939,18 @@
           margin: { left: marginX, right: marginX },
           styles: {
             font: 'helvetica',
-            fontSize: 8,
+            fontSize: 6.9,
             textColor: [0, 0, 0],
             lineColor: [90, 90, 90],
             lineWidth: 0.2,
-            cellPadding: 2.3,
+            cellPadding: 1.7,
             valign: 'middle'
           },
           headStyles: {
             fillColor: [238, 238, 238],
             textColor: [0, 0, 0],
             fontStyle: 'bold',
+            fontSize: 6.8,
             lineColor: [0, 0, 0],
             lineWidth: 0.3,
             halign: 'center'
@@ -971,19 +972,23 @@
         const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
         const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'HRD / Personalia';
 
-        const leftSignX = marginX + 46;
-        const rightSignX = pageW - marginX - 46;
+        const leftSignX = marginX + 38;
+        const rightSignX = pageW - marginX - 38;
 
         doc.setTextColor(0, 0, 0);
+        doc.setDrawColor(0, 0, 0);
         doc.setFontSize(9);
 
-        // Kiri: Mengetahui Kepala Bengkel
+        // Kiri: Mengetahui Kepala Bengkel (garis vektor lurus & terpusat sempurna)
         doc.setFont('helvetica', 'normal');
         doc.text('Mengetahui,', leftSignX, signY, { align: 'center' });
         doc.setFont('helvetica', 'bold');
         doc.text('Kepala Bengkel', leftSignX, signY + 5, { align: 'center' });
         doc.setFont('helvetica', 'normal');
-        doc.text('( ________________________ )', leftSignX, signY + 27, { align: 'center' });
+        doc.setLineWidth(0.35);
+        doc.text('(', leftSignX - 22, signY + 27.4, { align: 'center' });
+        doc.line(leftSignX - 20, signY + 28, leftSignX + 20, signY + 28);
+        doc.text(')', leftSignX + 22, signY + 27.4, { align: 'center' });
 
         // Kanan: HRD (tanpa NPK, nama diambil dari akun Admin yang sedang login)
         doc.setFont('helvetica', 'normal');
@@ -991,9 +996,9 @@
         doc.setFont('helvetica', 'bold');
         doc.text('HRD / Personalia', rightSignX, signY + 5, { align: 'center' });
         doc.text(hrdName, rightSignX, signY + 27, { align: 'center' });
-        const hrdTextW = doc.getTextWidth(hrdName);
-        doc.setLineWidth(0.3);
-        doc.line(rightSignX - hrdTextW / 2, signY + 28, rightSignX + hrdTextW / 2, signY + 28);
+        const hrdLineHalf = Math.max(doc.getTextWidth(hrdName) / 2 + 2, 18);
+        doc.setLineWidth(0.35);
+        doc.line(rightSignX - hrdLineHalf, signY + 28, rightSignX + hrdLineHalf, signY + 28);
 
         // 6. DOWNLOAD FILE PDF LANGSUNG
         const safePeriode = periodeLabel.replace(/[^a-zA-Z0-9]+/g, '_');
