@@ -677,10 +677,10 @@
 
       try {
         const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
         const pageW = doc.internal.pageSize.getWidth();
         const pageH = doc.internal.pageSize.getHeight();
-        const marginX = 14;
+        const marginX = 12;
         const contentW = pageW - marginX * 2;
 
         const monthsFull = {
@@ -727,7 +727,7 @@
 
         doc.setFontSize(7.5);
         doc.setTextColor(60, 60, 60);
-        const addrLines = doc.splitTextToSize(activeBranch.address || 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119', 105);
+        const addrLines = doc.splitTextToSize(activeBranch.address || 'Jl. Ahmad Yani No. 1, Palapa, Tanjung Karang Pusat, Kota Bandar Lampung 35119', 165);
         doc.text(addrLines[0] || '', textStartX, 23.2);
 
         // Badge kanan atas "LAPORAN RESMI PKL" (monokrom hitam-putih)
@@ -783,10 +783,10 @@
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${periodeLabel}`, colLeftX + 24, boxY + 16.9);
 
           doc.setFont('helvetica', 'bold'); doc.text('Asal Sekolah', colRightX, boxY + 5.5);
-          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 34)}`, colRightX + 27, boxY + 5.5);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 52)}`, colRightX + 27, boxY + 5.5);
 
           doc.setFont('helvetica', 'bold'); doc.text('Program Keahlian', colRightX, boxY + 11.2);
-          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 34)}`, colRightX + 27, boxY + 11.2);
+          doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 52)}`, colRightX + 27, boxY + 11.2);
 
           doc.setFont('helvetica', 'bold'); doc.text('Ringkasan', colRightX, boxY + 16.9);
           doc.setFont('helvetica', 'normal');
@@ -819,8 +819,20 @@
           return withDay ? `${daysIndo[d.getDay()]}, ${dStr}` : dStr;
         };
 
+        const formatRadiusPdf = (logObj, jarakVal) => {
+          if (!logObj) return '-';
+          const st = String(logObj.statusRadius || '').trim();
+          if (/manual/i.test(st)) return 'Manual HR';
+          if (jarakVal !== null && jarakVal !== undefined && jarakVal !== '' && !isNaN(Number(jarakVal))) {
+            const m = Math.round(Number(jarakVal));
+            if (/luar/i.test(st)) return `${m} m (Luar)`;
+            return `${m} m`;
+          }
+          return st || '-';
+        };
+
         if (isSingleStudent) {
-          headCols = [['No', 'Hari & Tanggal', 'Status', 'Jam Masuk', 'Jam Pulang', 'Ketepatan', 'Durasi', 'Keterangan']];
+          headCols = [['No', 'Hari & Tanggal', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi', 'Keterangan']];
           bodyRows = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
@@ -829,33 +841,50 @@
             else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
 
             const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
-            const ket = item.kategori === 'Hadir'
-              ? (item.inJarak !== null ? `IN ${item.inJarak}m` + (item.outJarak !== null ? ` / OUT ${item.outJarak}m` : '') : 'Valid Bengkel')
-              : (item.keterangan || '-');
+            const ketMasuk = punct.inLabel && punct.inLabel !== '-' ? punct.inLabel : '-';
+            const ketPulang = punct.outLabel ? punct.outLabel : '-';
+            const radIn = item.kategori === 'Hadir' ? formatRadiusPdf(item.inLog, item.inJarak) : '-';
+            const radOut = item.kategori === 'Hadir' ? formatRadiusPdf(item.outLog, item.outJarak) : '-';
+
+            let ket = '-';
+            if (item.kategori === 'Hadir') {
+              const isManual = (item.inLog && /manual/i.test(String(item.inLog.statusRadius || ''))) || (item.outLog && /manual/i.test(String(item.outLog.statusRadius || '')));
+              if (isManual) ket = 'Input Manual HR';
+              else if (item.statusTipe === 'LUPA_OUT') ket = 'Lupa Clock OUT';
+              else ket = 'Valid GPS Bengkel';
+            } else {
+              ket = item.keterangan || '-';
+            }
 
             return [
               String(idx + 1),
               formatDateIndo(item.tanggal, true),
               item.statusText || item.kategori || '-',
               jamIn,
+              ketMasuk,
               jamOut,
-              punct.pdfText,
+              ketPulang,
+              radIn,
+              radOut,
               item.duration || '-',
               ket
             ];
           });
           colStyles = {
-            0: { cellWidth: 8, halign: 'center' },
+            0: { cellWidth: 9, halign: 'center' },
             1: { cellWidth: 34 },
             2: { cellWidth: 24 },
-            3: { cellWidth: 19, halign: 'center' },
-            4: { cellWidth: 21, halign: 'center' },
-            5: { cellWidth: 36 },
-            6: { cellWidth: 18, halign: 'center' },
-            7: { cellWidth: 22 }
+            3: { cellWidth: 20, halign: 'center' },
+            4: { cellWidth: 30 },
+            5: { cellWidth: 22, halign: 'center' },
+            6: { cellWidth: 30 },
+            7: { cellWidth: 21, halign: 'center' },
+            8: { cellWidth: 21, halign: 'center' },
+            9: { cellWidth: 21, halign: 'center' },
+            10: { cellWidth: 41 }
           };
         } else {
-          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status', 'Jam Masuk', 'Jam Pulang', 'Ketepatan', 'Durasi']];
+          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi']];
           bodyRows = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
@@ -864,6 +893,10 @@
             else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
 
             const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
+            const ketMasuk = punct.inLabel && punct.inLabel !== '-' ? punct.inLabel : '-';
+            const ketPulang = punct.outLabel ? punct.outLabel : '-';
+            const radIn = item.kategori === 'Hadir' ? formatRadiusPdf(item.inLog, item.inJarak) : '-';
+            const radOut = item.kategori === 'Hadir' ? formatRadiusPdf(item.outLog, item.outJarak) : '-';
 
             return [
               String(idx + 1),
@@ -871,25 +904,31 @@
               `${item.nama || '-'}\n(${item.nim || '-'})`,
               item.statusText || item.kategori || '-',
               jamIn,
+              ketMasuk,
               jamOut,
-              punct.pdfText,
+              ketPulang,
+              radIn,
+              radOut,
               item.duration || '-'
             ];
           });
           colStyles = {
-            0: { cellWidth: 8, halign: 'center' },
+            0: { cellWidth: 9, halign: 'center' },
             1: { cellWidth: 24 },
-            2: { cellWidth: 38 },
-            3: { cellWidth: 24 },
-            4: { cellWidth: 18, halign: 'center' },
-            5: { cellWidth: 20, halign: 'center' },
-            6: { cellWidth: 32 },
-            7: { cellWidth: 18, halign: 'center' }
+            2: { cellWidth: 44 },
+            3: { cellWidth: 25 },
+            4: { cellWidth: 20, halign: 'center' },
+            5: { cellWidth: 32 },
+            6: { cellWidth: 22, halign: 'center' },
+            7: { cellWidth: 32 },
+            8: { cellWidth: 21, halign: 'center' },
+            9: { cellWidth: 21, halign: 'center' },
+            10: { cellWidth: 23, halign: 'center' }
           };
         }
 
         if (bodyRows.length === 0) {
-          bodyRows = [['-', 'Tidak ada data kehadiran pada periode yang dipilih.', '', '', '', '', '', '']];
+          bodyRows = [['-', 'Tidak ada data kehadiran pada periode yang dipilih.', '', '', '', '', '', '', '', '', '']];
         }
 
         doc.autoTable({
@@ -932,8 +971,8 @@
         const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
         const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'HRD / Personalia';
 
-        const leftSignX = marginX + 38;
-        const rightSignX = pageW - marginX - 38;
+        const leftSignX = marginX + 46;
+        const rightSignX = pageW - marginX - 46;
 
         doc.setTextColor(0, 0, 0);
         doc.setFontSize(9);
