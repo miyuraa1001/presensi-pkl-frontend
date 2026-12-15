@@ -158,10 +158,10 @@
     </header>
 
     <!-- CONTENT BODY CONTAINER -->
-    <div class="p-3.5 sm:p-5 md:p-6 flex-1 max-w-6xl lg:max-w-7xl w-full mx-auto">
+    <div class="px-3 pt-2.5 pb-4 sm:px-4 sm:pt-3 sm:pb-5 md:px-5 md:pt-3.5 md:pb-5 flex-1 max-w-6xl lg:max-w-7xl w-full mx-auto">
 
       <!-- ==================== TAB 1: DASHBOARD ==================== -->
-      <section id="view-dashboard" class="space-y-4 sm:space-y-5">
+      <section id="view-dashboard" class="space-y-2.5 sm:space-y-3.5">
         
         <!-- Hero Banner Daihatsu (Proporsional utuh tanpa crop di semua ukuran & saat sidebar dibuka/ditutup) -->
         <div class="rounded-2xl overflow-hidden shadow-sm border border-[#E2E8F0] bg-[#0d1a3a]">
@@ -197,8 +197,8 @@
           </div>
         </div>
 
-        <!-- 4 Metric Cards (Enterprise Corporate KPI Cards — Compact Mobile, Spacious Desktop) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <!-- 4 Metric Cards (Enterprise Corporate KPI Cards — Compact Mobile, Crisp Desktop) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
           <!-- Card 1: Total Hadir (Student) vs Total Siswa PKL (Admin) -->
           <div onclick="switchTab(currentUserRole === 'admin' ? 'presensi' : 'rekap')" class="bg-gradient-to-br from-white via-white to-[#EFF6FF]/80 p-3 sm:p-5 rounded-xl sm:rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-[0_6px_18px_rgba(15,23,42,0.08)] hover:-translate-y-0.5 transition-all duration-200 relative overflow-hidden group cursor-pointer">
             <i data-lucide="users" class="pointer-events-none absolute right-2 bottom-1.5 w-14 h-14 sm:w-20 sm:h-20 text-[#2563EB] opacity-[0.05]"></i>
@@ -297,10 +297,10 @@
         </div>
 
         <!-- 2 Column: Status Lokasi & Presensi Hari Ini -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-stretch">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-3.5 items-stretch">
           
           <!-- Box Status Lokasi (Geofencing Radar Map with Calibration) -->
-          <div class="bg-white p-5 rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] flex flex-col justify-between">
+          <div class="bg-white p-4 rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
                 <div class="flex items-center gap-3 min-w-0">
@@ -673,7 +673,7 @@
         <!-- END STUDENT FLOW -->
 
         <!-- ==================== ADMIN VIEW: DATA & MANAJEMEN SISWA PKL ==================== -->
-        <div id="admin-data-pkl-flow" class="hidden w-full space-y-4 sm:space-y-5">
+        <div id="admin-data-pkl-flow" class="hidden w-full space-y-2.5 sm:space-y-3.5">
           <!-- Compact Action Toolbar (Tanpa Duplikasi Judul Topbar) -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 shadow-xs">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -698,7 +698,7 @@
           </div>
 
           <!-- 4 Summary Stat Cards (Pastel Gradient + Watermark Icon + Bottom Accent) -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
             <!-- Total PKL -->
             <div class="bg-gradient-to-br from-white via-white to-[#EFF6FF] p-4 sm:p-5 rounded-2xl border border-[#E2E8F0] border-b-2 border-b-[#2563EB]/70 shadow-[0_2px_10px_rgba(15,23,42,0.04)] relative overflow-hidden">
               <i data-lucide="users" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-14 h-14 sm:w-16 sm:h-16 text-[#2563EB] opacity-[0.09]"></i>
@@ -800,7 +800,7 @@
             </div>
 
             <!-- Card View Container -->
-            <div id="admin-students-mobile-cards" class="space-y-3">
+            <div id="admin-students-mobile-cards" class="space-y-2.5">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -812,7 +812,7 @@
       <section id="view-izin" class="hidden w-full mx-auto">
         
         <!-- STUDENT VIEW: FORM PENGAJUAN IZIN / SAKIT -->
-        <div id="student-izin-form-container" class="max-w-xl lg:max-w-none w-full mx-auto space-y-3 sm:space-y-4">
+        <div id="student-izin-form-container" class="max-w-xl lg:max-w-none w-full mx-auto space-y-2.5 sm:space-y-3">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <form id="form-perizinan" onsubmit="submitPerizinan(event)" class="lg:col-span-7 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-3.5">
             <!-- Jenis Pengajuan (Sakit vs Izin) -->
@@ -905,7 +905,7 @@
         </div>
 
         <!-- ==================== ADMIN VIEW: INBOX PERSETUJUAN IZIN & SAKIT ==================== -->
-        <div id="admin-inbox-approvals-container" class="hidden w-full space-y-4 sm:space-y-5">
+        <div id="admin-inbox-approvals-container" class="hidden w-full space-y-2.5 sm:space-y-3.5">
           <!-- Filter Toolbar (Soft Blue Tinted Card + Solid Blue Pill Tabs) -->
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-gradient-to-r from-[#EFF6FF]/95 via-white to-[#EFF6FF]/60 p-3.5 sm:p-4 rounded-2xl border border-blue-100/90 shadow-xs">
             <div class="flex items-center gap-3 min-w-0">
@@ -936,12 +936,12 @@
           </div>
 
           <!-- List Container for Permits -->
-          <div class="space-y-3.5" id="inbox-approvals-list">
+          <div class="space-y-2.5" id="inbox-approvals-list">
             <!-- Dynamically populated approvals -->
           </div>
 
           <!-- ==================== PENGINGAT PRESENSI HARI INI & TEMPLATE WHATSAPP OTOMATIS ==================== -->
-          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-4 sm:p-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_2px_10px_rgba(15,23,42,0.04)] p-3.5 sm:p-4 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center flex-shrink-0">
@@ -997,7 +997,7 @@
 
       <!-- ==================== TAB 4: REKAP BULANAN ==================== -->
       <section id="view-rekap" class="hidden">
-        <div class="flex flex-col gap-3 sm:gap-4">
+        <div class="flex flex-col gap-2.5 sm:gap-3">
         
         <!-- Print-only Title Header -->
         <div class="print-only-header mb-6">
@@ -1218,7 +1218,7 @@
           </div>
 
           <!-- Card View Container -->
-          <div id="rekap-mobile-cards" class="space-y-3">
+          <div id="rekap-mobile-cards" class="space-y-2.5">
             <!-- Dynamically rendered cards -->
           </div>
         </div>
@@ -1247,7 +1247,7 @@
       <section id="view-pengaturan" class="hidden w-full max-w-7xl mx-auto overflow-x-hidden pb-2">
 
         <!-- ==================== SCREEN A: MAIN SETTINGS & INFO OVERVIEW (CLEAN VERTICAL FLOW) ==================== -->
-        <div id="settings-main-screen" class="max-w-5xl mx-auto space-y-5">
+        <div id="settings-main-screen" class="max-w-5xl mx-auto space-y-3 sm:space-y-3.5">
 
           <!-- 1. HERO SECTION: DETAIL PROFIL DIGITAL -->
           <div class="bg-white rounded-2xl border border-slate-200/80 shadow-md shadow-slate-200/50 overflow-hidden flex flex-col">
