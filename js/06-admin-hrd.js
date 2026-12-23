@@ -231,9 +231,11 @@
         try { renderInboxApprovals(); } catch (e) { console.warn('renderInboxApprovals err:', e); }
       }
 
-      // 7. Tampilan Tab 4: Rekap (Filter per siswa & tombol Download Rekap PDF HANYA untuk Admin)
+      // 7. Tampilan Tab 4: Rekap (Filter per siswa & tombol Download Rekap PDF/Excel HANYA untuk Admin)
       const rekapSiswaWrap = document.getElementById('rekap-filter-siswa-wrap');
+      const rekapExportWrap = document.getElementById('rekap-export-actions');
       const btnExportPdf = document.getElementById('btn-export-pdf');
+      const btnExportExcel = document.getElementById('btn-export-excel');
       if (rekapSiswaWrap) {
         if (isAdm) {
           rekapSiswaWrap.classList.remove('hidden');
@@ -242,12 +244,17 @@
           rekapSiswaWrap.classList.add('hidden');
         }
       }
+      if (rekapExportWrap) {
+        if (isAdm) rekapExportWrap.classList.remove('hidden');
+        else rekapExportWrap.classList.add('hidden');
+      }
       if (btnExportPdf) {
-        if (isAdm) {
-          btnExportPdf.classList.remove('hidden');
-        } else {
-          btnExportPdf.classList.add('hidden');
-        }
+        if (isAdm) btnExportPdf.classList.remove('hidden');
+        else btnExportPdf.classList.add('hidden');
+      }
+      if (btnExportExcel) {
+        if (isAdm) btnExportExcel.classList.remove('hidden');
+        else btnExportExcel.classList.add('hidden');
       }
 
       // 8. Update Tampilan Status Geofencing Dashboard (Monitoring Cabang vs Siswa Radius)

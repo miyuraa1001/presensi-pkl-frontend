@@ -1020,3 +1020,224 @@
       }
     }
 
+    async function exportRekapExcel() {
+      if (currentUserRole !== 'admin') {
+        showToast("Fitur Download Rekap Excel hanya tersedia untuk akun HRD Admin.", "warning");
+        return;
+      }
+
+      renderRekapTable();
+      const data = window._lastRekapRenderData;
+      if (!data) {
+        showToast("Data rekap belum tersedia.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById('btn-export-excel');
+      const oldBtnHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i><span>Menyiapkan...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
+      try {
+        const monthsFull = {
+          '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+          '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+          '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+        };
+        const daysIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+        const monthsArr = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+        let periodeLabel = 'Semua Periode';
+        if (data.filterBulan !== 'ALL' && data.filterTahun !== 'ALL') {
+          periodeLabel = `${monthsFull[data.filterBulan] || data.filterBulan} ${data.filterTahun}`;
+        } else if (data.filterBulan !== 'ALL') {
+          periodeLabel = `Bulan ${monthsFull[data.filterBulan] || data.filterBulan}`;
+        } else if (data.filterTahun !== 'ALL') {
+          periodeLabel = `Tahun ${data.filterTahun}`;
+        }
+
+        const isSingleStudent = Boolean(data.filterSiswa && data.filterSiswa !== 'ALL' && data.studentObj);
+        const activeBranch = (typeof getCurrentBranchInfo === 'function') ? getCurrentBranchInfo() : {
+          name: 'Workshop Astra Daihatsu Ahmad Yani, Bandar Lampung'
+        };
+
+        const formatDateIndo = (isoStr, withDay) => {
+          const d = new Date(isoStr);
+          if (isNaN(d.getTime())) return isoStr || '-';
+          const dStr = `${d.getDate()} ${monthsArr[d.getMonth()]} ${d.getFullYear()}`;
+          return withDay ? `${daysIndo[d.getDay()]}, ${dStr}` : dStr;
+        };
+
+        const formatRadiusExcel = (logObj, jarakVal) => {
+          if (!logObj) return '-';
+          const st = String(logObj.statusRadius || '').trim();
+          if (/manual/i.test(st)) return 'Manual HR';
+          if (jarakVal !== null && jarakVal !== undefined && jarakVal !== '' && !isNaN(Number(jarakVal))) {
+            const m = Math.round(Number(jarakVal));
+            if (/luar/i.test(st)) return `${m} m (Luar)`;
+            return `${m} m`;
+          }
+          return st || '-';
+        };
+
+        const nowPrint = new Date();
+        const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
+
+        const sheetRows = [];
+        sheetRows.push(['PT. ASTRA INTERNATIONAL TBK - DAIHATSU']);
+        sheetRows.push(['REKAPITULASI KEHADIRAN & JAM KERJA PKL / PEMAGANGAN']);
+        sheetRows.push([`${activeBranch.name || 'Astra Daihatsu Lampung'}  |  Periode: ${periodeLabel}  |  Dicetak: ${printDateStr}`]);
+        sheetRows.push([]);
+
+        if (isSingleStudent) {
+          const st = data.studentObj;
+          sheetRows.push(['Nama Peserta', st.nama || '-', '', 'Asal Sekolah / Instansi', st.instansi || '-']);
+          sheetRows.push(['NPK / NISN', String(st.nim || '-'), '', 'Divisi / Posisi / Jurusan', st.jurusan || '-']);
+          sheetRows.push(['Periode', periodeLabel, '', 'Ringkasan', `Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin} (${data.stats.totalJam} Jam)`]);
+        } else {
+          const uniqueStudents = new Set(data.rows.map(r => String(r.nim || r.nama || ''))).size;
+          sheetRows.push(['Jenis Laporan', 'Rekapitulasi Seluruh Peserta PKL / Pemagangan', '', 'Total Catatan', `${data.rows.length} Baris (${uniqueStudents} Peserta)`]);
+          sheetRows.push(['Periode', periodeLabel, '', 'Ringkasan', `Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin}`]);
+        }
+        sheetRows.push([]);
+
+        let headers = [];
+        let dataBody = [];
+        let colWidths = [];
+
+        if (isSingleStudent) {
+          headers = ['No', 'Hari & Tanggal', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi', 'Keterangan'];
+          dataBody = data.rows.map((item, idx) => {
+            const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
+            let jamOut = '-';
+            if (item.outTime && item.outTime !== '-') jamOut = `${item.outTime} WIB`;
+            else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
+            else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
+
+            const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
+            const ketMasuk = punct.inLabel && punct.inLabel !== '-' ? punct.inLabel : '-';
+            const ketPulang = punct.outLabel ? punct.outLabel : '-';
+            const radIn = item.kategori === 'Hadir' ? formatRadiusExcel(item.inLog, item.inJarak) : '-';
+            const radOut = item.kategori === 'Hadir' ? formatRadiusExcel(item.outLog, item.outJarak) : '-';
+
+            let ket = '-';
+            if (item.kategori === 'Hadir') {
+              const isManual = (item.inLog && /manual/i.test(String(item.inLog.statusRadius || ''))) || (item.outLog && /manual/i.test(String(item.outLog.statusRadius || '')));
+              if (isManual) ket = 'Input Manual HR';
+              else if (item.statusTipe === 'LUPA_OUT') ket = 'Lupa Clock OUT';
+              else ket = 'Valid GPS Bengkel';
+            } else {
+              ket = item.keterangan || '-';
+            }
+
+            return [
+              idx + 1,
+              formatDateIndo(item.tanggal, true),
+              item.statusText || item.kategori || '-',
+              jamIn,
+              ketMasuk,
+              jamOut,
+              ketPulang,
+              radIn,
+              radOut,
+              item.duration || '-',
+              ket
+            ];
+          });
+          colWidths = [
+            { wch: 6 }, { wch: 24 }, { wch: 18 }, { wch: 13 }, { wch: 22 },
+            { wch: 16 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 28 }
+          ];
+        } else {
+          headers = ['No', 'Tanggal', 'Nama Peserta', 'NPK / NISN', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi'];
+          dataBody = data.rows.map((item, idx) => {
+            const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
+            let jamOut = '-';
+            if (item.outTime && item.outTime !== '-') jamOut = `${item.outTime} WIB`;
+            else if (item.statusTipe === 'LUPA_OUT') jamOut = 'Tanpa Clock OUT';
+            else if (item.inTime && item.inTime !== '-') jamOut = 'Belum Pulang';
+
+            const punct = evaluateAttendancePunctuality(item.tanggal, item.inTime, item.outTime, item.kategori);
+            const ketMasuk = punct.inLabel && punct.inLabel !== '-' ? punct.inLabel : '-';
+            const ketPulang = punct.outLabel ? punct.outLabel : '-';
+            const radIn = item.kategori === 'Hadir' ? formatRadiusExcel(item.inLog, item.inJarak) : '-';
+            const radOut = item.kategori === 'Hadir' ? formatRadiusExcel(item.outLog, item.outJarak) : '-';
+
+            return [
+              idx + 1,
+              formatDateIndo(item.tanggal, false),
+              item.nama || '-',
+              String(item.nim || '-'),
+              item.statusText || item.kategori || '-',
+              jamIn,
+              ketMasuk,
+              jamOut,
+              ketPulang,
+              radIn,
+              radOut,
+              item.duration || '-'
+            ];
+          });
+          colWidths = [
+            { wch: 6 }, { wch: 18 }, { wch: 26 }, { wch: 16 }, { wch: 18 },
+            { wch: 13 }, { wch: 22 }, { wch: 16 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 15 }
+          ];
+        }
+
+        sheetRows.push(headers);
+        if (dataBody.length === 0) {
+          sheetRows.push(['-', 'Tidak ada data kehadiran pada periode yang dipilih.']);
+        } else {
+          dataBody.forEach(r => sheetRows.push(r));
+        }
+
+        const safePeriode = periodeLabel.replace(/[^a-zA-Z0-9]+/g, '_');
+        const baseFileName = isSingleStudent
+          ? `Rekap_PKL_${String(data.studentObj.nama || 'Peserta').replace(/[^a-zA-Z0-9]+/g, '_')}_${safePeriode}`
+          : `Rekap_Seluruh_PKL_${safePeriode}`;
+
+        if (window.XLSX && window.XLSX.utils) {
+          const wb = window.XLSX.utils.book_new();
+          const ws = window.XLSX.utils.aoa_to_sheet(sheetRows);
+          ws['!cols'] = colWidths;
+          const lastColIdx = headers.length - 1;
+          ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: lastColIdx } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: lastColIdx } },
+            { s: { r: 2, c: 0 }, e: { r: 2, c: lastColIdx } }
+          ];
+          window.XLSX.utils.book_append_sheet(wb, ws, 'Rekap Kehadiran');
+          const xlsxFile = `${baseFileName}.xlsx`;
+          window.XLSX.writeFile(wb, xlsxFile);
+          showToast(`Rekap Excel (${xlsxFile}) berhasil diunduh!`, "success");
+        } else {
+          // Fallback otomatis ke CSV UTF-8 BOM jika library SheetJS sedang offline
+          const csvLines = sheetRows.map(row =>
+            row.map(cell => `"${String(cell === undefined || cell === null ? '' : cell).replace(/"/g, '""')}"`).join(',')
+          ).join('\r\n');
+          const blob = new Blob(['\uFEFF' + csvLines], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${baseFileName}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast(`Rekap Excel/CSV (${baseFileName}.csv) berhasil diunduh!`, "success");
+        }
+      } catch (err) {
+        console.error('exportRekapExcel error:', err);
+        showToast("Gagal membuat file Excel: " + err.message, "error");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = oldBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
+    }
+

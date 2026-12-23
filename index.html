@@ -30,6 +30,8 @@
   <!-- jsPDF & AutoTable (Download Rekap PDF Formal Monokrom) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- SheetJS (Download Rekap Excel .xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -1060,10 +1062,16 @@
                 <p id="rekap-page-subheading" class="text-xs text-[#64748B] mt-0.5 truncate">Daftar kehadiran &amp; perizinan PKL teknisi bengkel</p>
               </div>
             </div>
-            <button onclick="exportRekapPDF()" id="btn-export-pdf" class="hidden w-full sm:w-auto h-10 px-5 bg-[#1d4ed8] hover:bg-[#1e40af] active:scale-[0.98] text-white rounded-full text-xs font-bold flex items-center justify-center gap-2 shadow-sm shadow-blue-600/25 transition cursor-pointer whitespace-nowrap flex-shrink-0">
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Download Rekap</span>
-            </button>
+            <div id="rekap-export-actions" class="hidden grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
+              <button onclick="exportRekapExcel()" id="btn-export-excel" class="hidden h-10 px-4 bg-[#059669] hover:bg-[#047857] active:scale-[0.98] text-white rounded-full text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-emerald-600/25 transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                <span>Excel (.xlsx)</span>
+              </button>
+              <button onclick="exportRekapPDF()" id="btn-export-pdf" class="hidden h-10 px-4 sm:px-5 bg-[#1d4ed8] hover:bg-[#1e40af] active:scale-[0.98] text-white rounded-full text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-blue-600/25 transition cursor-pointer whitespace-nowrap">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Rekap PDF</span>
+              </button>
+            </div>
           </div>
 
           <!-- Baris 2: Dropdown Filter Lega Tanpa Terpotong -->
