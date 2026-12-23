@@ -1085,31 +1085,16 @@
 
         const nowPrint = new Date();
         const printDateStr = `${nowPrint.getDate()} ${monthsArr[nowPrint.getMonth()]} ${nowPrint.getFullYear()}`;
-
-        const sheetRows = [];
-        sheetRows.push(['PT. ASTRA INTERNATIONAL TBK - DAIHATSU']);
-        sheetRows.push(['REKAPITULASI KEHADIRAN & JAM KERJA PKL / PEMAGANGAN']);
-        sheetRows.push([`${activeBranch.name || 'Astra Daihatsu Lampung'}  |  Periode: ${periodeLabel}  |  Dicetak: ${printDateStr}`]);
-        sheetRows.push([]);
-
-        if (isSingleStudent) {
-          const st = data.studentObj;
-          sheetRows.push(['Nama Peserta', st.nama || '-', '', 'Asal Sekolah / Instansi', st.instansi || '-']);
-          sheetRows.push(['NPK / NISN', String(st.nim || '-'), '', 'Divisi / Posisi / Jurusan', st.jurusan || '-']);
-          sheetRows.push(['Periode', periodeLabel, '', 'Ringkasan', `Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin} (${data.stats.totalJam} Jam)`]);
-        } else {
-          const uniqueStudents = new Set(data.rows.map(r => String(r.nim || r.nama || ''))).size;
-          sheetRows.push(['Jenis Laporan', 'Rekapitulasi Seluruh Peserta PKL / Pemagangan', '', 'Total Catatan', `${data.rows.length} Baris (${uniqueStudents} Peserta)`]);
-          sheetRows.push(['Periode', periodeLabel, '', 'Ringkasan', `Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin}`]);
-        }
-        sheetRows.push([]);
+        const hrdName = (currentUser && currentUser.nama && currentUser.nama !== '-') ? currentUser.nama : 'HRD / Personalia';
 
         let headers = [];
         let dataBody = [];
         let colWidths = [];
+        let centerCols = new Set();
 
         if (isSingleStudent) {
           headers = ['No', 'Hari & Tanggal', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi', 'Keterangan'];
+          centerCols = new Set([0, 2, 3, 5, 7, 8, 9]);
           dataBody = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
@@ -1148,11 +1133,12 @@
             ];
           });
           colWidths = [
-            { wch: 6 }, { wch: 24 }, { wch: 18 }, { wch: 13 }, { wch: 22 },
-            { wch: 16 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 28 }
+            { wch: 6 }, { wch: 24 }, { wch: 19 }, { wch: 13 }, { wch: 22 },
+            { wch: 17 }, { wch: 24 }, { wch: 13 }, { wch: 13 }, { wch: 15 }, { wch: 26 }
           ];
         } else {
           headers = ['No', 'Tanggal', 'Nama Peserta', 'NPK / NISN', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi'];
+          centerCols = new Set([0, 3, 4, 5, 7, 9, 10, 11]);
           dataBody = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';
@@ -1182,17 +1168,73 @@
             ];
           });
           colWidths = [
-            { wch: 6 }, { wch: 18 }, { wch: 26 }, { wch: 16 }, { wch: 18 },
-            { wch: 13 }, { wch: 22 }, { wch: 16 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 15 }
+            { wch: 6 }, { wch: 19 }, { wch: 24 }, { wch: 15 }, { wch: 19 },
+            { wch: 13 }, { wch: 22 }, { wch: 17 }, { wch: 24 }, { wch: 13 }, { wch: 13 }, { wch: 15 }
           ];
         }
 
+        const totalCols = headers.length;
+        const lastColIdx = totalCols - 1;
+        const makeBlankRow = () => new Array(totalCols).fill('');
+
+        const sheetRows = [];
+        // Baris 0-2: Kop Surat Resmi (Merged penuh A..lastCol)
+        const r0 = makeBlankRow(); r0[0] = 'PT. ASTRA INTERNATIONAL TBK - DAIHATSU'; sheetRows.push(r0);
+        const r1 = makeBlankRow(); r1[0] = 'REKAPITULASI KEHADIRAN & JAM KERJA PKL / PEMAGANGAN'; sheetRows.push(r1);
+        const r2 = makeBlankRow(); r2[0] = `${activeBranch.name || 'Astra Daihatsu Lampung'}  •  Periode: ${periodeLabel}  •  Dicetak: ${printDateStr}`; sheetRows.push(r2);
+        // Baris 3: Spacer kosong
+        sheetRows.push(makeBlankRow());
+
+        // Baris 4..6 (atau 4..5): Kotak Informasi Ringkasan (Merged rapi: A-B label kiri, C-F nilai kiri, G-H label kanan, I-last nilai kanan)
+        const infoRowStart = 4;
+        const infoItems = isSingleStudent
+          ? [
+              ['Nama Peserta', `:  ${data.studentObj.nama || '-'}`, 'Asal Instansi', `:  ${data.studentObj.instansi || '-'}`],
+              ['NPK / NISN', `:  ${String(data.studentObj.nim || '-')}`, 'Divisi / Jurusan', `:  ${data.studentObj.jurusan || '-'}`],
+              ['Periode', `:  ${periodeLabel}`, 'Ringkasan', `:  Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin} (${data.stats.totalJam} Jam)`]
+            ]
+          : [
+              ['Jenis Laporan', ':  Rekapitulasi Seluruh Peserta PKL / Pemagangan', 'Total Catatan', `:  ${data.rows.length} Baris (${new Set(data.rows.map(r => String(r.nim || r.nama || ''))).size} Peserta)`],
+              ['Periode', `:  ${periodeLabel}`, 'Ringkasan', `:  Hadir ${data.stats.hadir} | Sakit ${data.stats.sakit} | Izin ${data.stats.izin}`]
+            ];
+
+        infoItems.forEach(([l1, v1, l2, v2]) => {
+          const row = makeBlankRow();
+          row[0] = l1;
+          row[2] = v1;
+          row[6] = l2;
+          row[8] = v2;
+          sheetRows.push(row);
+        });
+        const infoRowEnd = infoRowStart + infoItems.length - 1;
+
+        // Spacer kosong sebelum tabel
+        sheetRows.push(makeBlankRow());
+
+        // Header Tabel Utama
+        const headerRowIdx = sheetRows.length;
         sheetRows.push(headers);
+
+        // Isi Tabel Data
+        const dataRowStart = sheetRows.length;
         if (dataBody.length === 0) {
-          sheetRows.push(['-', 'Tidak ada data kehadiran pada periode yang dipilih.']);
+          const emptyRow = makeBlankRow();
+          emptyRow[0] = 'Tidak ada data kehadiran pada periode yang dipilih.';
+          sheetRows.push(emptyRow);
         } else {
           dataBody.forEach(r => sheetRows.push(r));
         }
+        const dataRowEnd = sheetRows.length - 1;
+
+        // Spacer + Blok Tanda Tangan Resmi
+        sheetRows.push(makeBlankRow());
+        const signRowStart = sheetRows.length;
+        const s0 = makeBlankRow(); s0[0] = 'Mengetahui,'; s0[lastColIdx - 2] = `Bandar Lampung, ${printDateStr}`; sheetRows.push(s0);
+        const s1 = makeBlankRow(); s1[0] = 'Kepala Bengkel'; s1[lastColIdx - 2] = 'HRD / Personalia'; sheetRows.push(s1);
+        sheetRows.push(makeBlankRow());
+        sheetRows.push(makeBlankRow());
+        sheetRows.push(makeBlankRow());
+        const s5 = makeBlankRow(); s5[0] = '( ________________________ )'; s5[lastColIdx - 2] = hrdName; sheetRows.push(s5);
 
         const safePeriode = periodeLabel.replace(/[^a-zA-Z0-9]+/g, '_');
         const baseFileName = isSingleStudent
@@ -1203,18 +1245,183 @@
           const wb = window.XLSX.utils.book_new();
           const ws = window.XLSX.utils.aoa_to_sheet(sheetRows);
           ws['!cols'] = colWidths;
-          const lastColIdx = headers.length - 1;
-          ws['!merges'] = [
+
+          // Pengaturan tinggi baris agar lega & rapi
+          const rowHeights = [];
+          rowHeights[0] = { hpt: 26 };
+          rowHeights[1] = { hpt: 20 };
+          rowHeights[2] = { hpt: 18 };
+          rowHeights[3] = { hpt: 8 };
+          for (let r = infoRowStart; r <= infoRowEnd; r++) rowHeights[r] = { hpt: 20 };
+          rowHeights[headerRowIdx - 1] = { hpt: 10 };
+          rowHeights[headerRowIdx] = { hpt: 26 };
+          for (let r = dataRowStart; r <= dataRowEnd; r++) rowHeights[r] = { hpt: 21 };
+          rowHeights[signRowStart - 1] = { hpt: 14 };
+          rowHeights[signRowStart] = { hpt: 18 };
+          rowHeights[signRowStart + 1] = { hpt: 18 };
+          rowHeights[signRowStart + 5] = { hpt: 20 };
+          ws['!rows'] = rowHeights;
+
+          // Merges: Kop surat, Kotak info, Empty row (jika kosong), dan Blok Tanda Tangan
+          const merges = [
             { s: { r: 0, c: 0 }, e: { r: 0, c: lastColIdx } },
             { s: { r: 1, c: 0 }, e: { r: 1, c: lastColIdx } },
             { s: { r: 2, c: 0 }, e: { r: 2, c: lastColIdx } }
           ];
+          for (let r = infoRowStart; r <= infoRowEnd; r++) {
+            merges.push({ s: { r, c: 0 }, e: { r, c: 1 } });
+            merges.push({ s: { r, c: 2 }, e: { r, c: 5 } });
+            merges.push({ s: { r, c: 6 }, e: { r, c: 7 } });
+            merges.push({ s: { r, c: 8 }, e: { r, c: lastColIdx } });
+          }
+          if (dataBody.length === 0) {
+            merges.push({ s: { r: dataRowStart, c: 0 }, e: { r: dataRowStart, c: lastColIdx } });
+          }
+          // Merge TTD Kiri (kolom 0..2) dan Kanan (lastColIdx-2..lastColIdx)
+          [signRowStart, signRowStart + 1, signRowStart + 5].forEach(r => {
+            merges.push({ s: { r, c: 0 }, e: { r, c: 2 } });
+            merges.push({ s: { r, c: lastColIdx - 2 }, e: { r, c: lastColIdx } });
+          });
+          ws['!merges'] = merges;
+
+          // AutoFilter pada tabel utama
+          if (dataBody.length > 0) {
+            ws['!autofilter'] = {
+              ref: window.XLSX.utils.encode_range({
+                s: { r: headerRowIdx, c: 0 },
+                e: { r: dataRowEnd, c: lastColIdx }
+              })
+            };
+          }
+
+          // Helper Styling Sel
+          const thinBorder = {
+            top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+            bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+            left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+            right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+          };
+          const headerBorder = {
+            top: { style: 'medium', color: { rgb: '0F1B35' } },
+            bottom: { style: 'medium', color: { rgb: '0F1B35' } },
+            left: { style: 'thin', color: { rgb: '334155' } },
+            right: { style: 'thin', color: { rgb: '334155' } }
+          };
+          const setCellStyle = (r, c, styleObj) => {
+            const addr = window.XLSX.utils.encode_cell({ r, c });
+            if (!ws[addr]) ws[addr] = { t: 's', v: '' };
+            ws[addr].s = styleObj;
+          };
+
+          // Style Kop Surat (Baris 0-2)
+          for (let c = 0; c <= lastColIdx; c++) {
+            setCellStyle(0, c, {
+              font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: 'FFFFFF' } },
+              fill: { fgColor: { rgb: '0F1B35' } },
+              alignment: { horizontal: 'center', vertical: 'center' }
+            });
+            setCellStyle(1, c, {
+              font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'E2E8F0' } },
+              fill: { fgColor: { rgb: '0F1B35' } },
+              alignment: { horizontal: 'center', vertical: 'center' }
+            });
+            setCellStyle(2, c, {
+              font: { name: 'Calibri', sz: 9.5, italic: true, color: { rgb: '1E293B' } },
+              fill: { fgColor: { rgb: 'EFF6FF' } },
+              alignment: { horizontal: 'center', vertical: 'center' },
+              border: { bottom: { style: 'medium', color: { rgb: '1D4ED8' } } }
+            });
+          }
+
+          // Style Kotak Info Ringkasan
+          for (let r = infoRowStart; r <= infoRowEnd; r++) {
+            for (let c = 0; c <= lastColIdx; c++) {
+              const isLabel = (c <= 1 || (c >= 6 && c <= 7));
+              setCellStyle(r, c, {
+                font: { name: 'Calibri', sz: 10, bold: isLabel, color: { rgb: isLabel ? '0F172A' : '1E293B' } },
+                fill: { fgColor: { rgb: isLabel ? 'F1F5F9' : 'FFFFFF' } },
+                alignment: { horizontal: 'left', vertical: 'center' },
+                border: thinBorder
+              });
+            }
+          }
+
+          // Style Header Tabel Utama
+          for (let c = 0; c <= lastColIdx; c++) {
+            setCellStyle(headerRowIdx, c, {
+              font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
+              fill: { fgColor: { rgb: '0F1B35' } },
+              alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+              border: headerBorder
+            });
+          }
+
+          // Style Baris Data (Zebra Striping + Warna Status/Ketepatan + Border Penuh)
+          const statusColIdx = isSingleStudent ? 2 : 4;
+          const ketInColIdx = isSingleStudent ? 4 : 6;
+          const ketOutColIdx = isSingleStudent ? 6 : 8;
+
+          for (let r = dataRowStart; r <= dataRowEnd; r++) {
+            const isEven = ((r - dataRowStart) % 2 === 1);
+            const baseBg = isEven ? 'F8FAFC' : 'FFFFFF';
+            for (let c = 0; c <= lastColIdx; c++) {
+              const addr = window.XLSX.utils.encode_cell({ r, c });
+              const rawVal = ws[addr] ? String(ws[addr].v || '') : '';
+              let fillRgb = baseBg;
+              let fontRgb = '0F172A';
+              let isBoldCell = false;
+
+              if (dataBody.length === 0) {
+                fontRgb = '64748B';
+              } else if (c === statusColIdx) {
+                isBoldCell = true;
+                if (/hadir lengkap/i.test(rawVal)) { fillRgb = 'ECFDF5'; fontRgb = '047857'; }
+                else if (/lupa|belum|sedang/i.test(rawVal)) { fillRgb = 'FFFBEB'; fontRgb = 'B45309'; }
+                else if (/sakit/i.test(rawVal)) { fillRgb = 'FEF2F2'; fontRgb = 'B91C1C'; }
+                else if (/izin/i.test(rawVal)) { fillRgb = 'F5F3FF'; fontRgb = '6D28D9'; }
+              } else if (c === ketInColIdx) {
+                if (/telat/i.test(rawVal)) { fillRgb = 'FEF2F2'; fontRgb = 'B91C1C'; isBoldCell = true; }
+                else if (/lebih awal|tepat waktu/i.test(rawVal)) { fillRgb = 'ECFDF5'; fontRgb = '047857'; isBoldCell = true; }
+              } else if (c === ketOutColIdx) {
+                if (/pulang awal/i.test(rawVal)) { fillRgb = 'FFF7ED'; fontRgb = 'C2410C'; isBoldCell = true; }
+                else if (/pulang tepat/i.test(rawVal)) { fillRgb = 'EFF6FF'; fontRgb = '1D4ED8'; }
+              }
+
+              setCellStyle(r, c, {
+                font: { name: 'Calibri', sz: 10, bold: isBoldCell, color: { rgb: fontRgb } },
+                fill: { fgColor: { rgb: fillRgb } },
+                alignment: {
+                  horizontal: (dataBody.length === 0 || centerCols.has(c)) ? 'center' : 'left',
+                  vertical: 'center',
+                  wrapText: true
+                },
+                border: thinBorder
+              });
+            }
+          }
+
+          // Style Blok Tanda Tangan
+          [signRowStart, signRowStart + 1, signRowStart + 5].forEach((r, idx) => {
+            const isBoldSign = idx >= 1;
+            const styleSign = {
+              font: {
+                name: 'Calibri',
+                sz: 10,
+                bold: isBoldSign,
+                underline: (idx === 2),
+                color: { rgb: '0F172A' }
+              },
+              alignment: { horizontal: 'center', vertical: 'center' }
+            };
+            setCellStyle(r, 0, idx === 2 ? { font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '0F172A' } }, alignment: { horizontal: 'center', vertical: 'center' } } : styleSign);
+            setCellStyle(r, lastColIdx - 2, styleSign);
+          });
+
           window.XLSX.utils.book_append_sheet(wb, ws, 'Rekap Kehadiran');
           const xlsxFile = `${baseFileName}.xlsx`;
           window.XLSX.writeFile(wb, xlsxFile);
           showToast(`Rekap Excel (${xlsxFile}) berhasil diunduh!`, "success");
         } else {
-          // Fallback otomatis ke CSV UTF-8 BOM jika library SheetJS sedang offline
           const csvLines = sheetRows.map(row =>
             row.map(cell => `"${String(cell === undefined || cell === null ? '' : cell).replace(/"/g, '""')}"`).join(',')
           ).join('\r\n');
