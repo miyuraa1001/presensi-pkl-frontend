@@ -1294,18 +1294,24 @@
             };
           }
 
-          // Helper Styling Sel
+          // Helper Styling Sel (Monokrom Hitam-Putih Formal — Sinkron 100% dengan Format PDF)
           const thinBorder = {
-            top: { style: 'thin', color: { rgb: 'CBD5E1' } },
-            bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-            left: { style: 'thin', color: { rgb: 'CBD5E1' } },
-            right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+            top: { style: 'thin', color: { rgb: '5A5A5A' } },
+            bottom: { style: 'thin', color: { rgb: '5A5A5A' } },
+            left: { style: 'thin', color: { rgb: '5A5A5A' } },
+            right: { style: 'thin', color: { rgb: '5A5A5A' } }
+          };
+          const boxBorder = {
+            top: { style: 'thin', color: { rgb: '000000' } },
+            bottom: { style: 'thin', color: { rgb: '000000' } },
+            left: { style: 'thin', color: { rgb: '000000' } },
+            right: { style: 'thin', color: { rgb: '000000' } }
           };
           const headerBorder = {
-            top: { style: 'medium', color: { rgb: '0F1B35' } },
-            bottom: { style: 'medium', color: { rgb: '0F1B35' } },
-            left: { style: 'thin', color: { rgb: '334155' } },
-            right: { style: 'thin', color: { rgb: '334155' } }
+            top: { style: 'thin', color: { rgb: '000000' } },
+            bottom: { style: 'medium', color: { rgb: '000000' } },
+            left: { style: 'thin', color: { rgb: '000000' } },
+            right: { style: 'thin', color: { rgb: '000000' } }
           };
           const setCellStyle = (r, c, styleObj) => {
             const addr = window.XLSX.utils.encode_cell({ r, c });
@@ -1313,83 +1319,57 @@
             ws[addr].s = styleObj;
           };
 
-          // Style Kop Surat (Baris 0-2)
+          // Style Kop Surat Monokrom (Baris 0-2)
           for (let c = 0; c <= lastColIdx; c++) {
             setCellStyle(0, c, {
-              font: { name: 'Calibri', sz: 14, bold: true, color: { rgb: 'FFFFFF' } },
-              fill: { fgColor: { rgb: '0F1B35' } },
+              font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: '000000' } },
+              fill: { fgColor: { rgb: 'FFFFFF' } },
               alignment: { horizontal: 'center', vertical: 'center' }
             });
             setCellStyle(1, c, {
-              font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'E2E8F0' } },
-              fill: { fgColor: { rgb: '0F1B35' } },
+              font: { name: 'Calibri', sz: 10.5, bold: true, color: { rgb: '000000' } },
+              fill: { fgColor: { rgb: 'FFFFFF' } },
               alignment: { horizontal: 'center', vertical: 'center' }
             });
             setCellStyle(2, c, {
-              font: { name: 'Calibri', sz: 9.5, italic: true, color: { rgb: '1E293B' } },
-              fill: { fgColor: { rgb: 'EFF6FF' } },
+              font: { name: 'Calibri', sz: 9, italic: false, color: { rgb: '333333' } },
+              fill: { fgColor: { rgb: 'FFFFFF' } },
               alignment: { horizontal: 'center', vertical: 'center' },
-              border: { bottom: { style: 'medium', color: { rgb: '1D4ED8' } } }
+              border: { bottom: { style: 'medium', color: { rgb: '000000' } } }
             });
           }
 
-          // Style Kotak Info Ringkasan
+          // Style Kotak Info Ringkasan (Monokrom #FAFAFA seperti PDF)
           for (let r = infoRowStart; r <= infoRowEnd; r++) {
             for (let c = 0; c <= lastColIdx; c++) {
               const isLabel = (c <= 1 || (c >= 6 && c <= 7));
               setCellStyle(r, c, {
-                font: { name: 'Calibri', sz: 10, bold: isLabel, color: { rgb: isLabel ? '0F172A' : '1E293B' } },
-                fill: { fgColor: { rgb: isLabel ? 'F1F5F9' : 'FFFFFF' } },
+                font: { name: 'Calibri', sz: 9.5, bold: isLabel, color: { rgb: '000000' } },
+                fill: { fgColor: { rgb: 'FAFAFA' } },
                 alignment: { horizontal: 'left', vertical: 'center' },
-                border: thinBorder
+                border: boxBorder
               });
             }
           }
 
-          // Style Header Tabel Utama
+          // Style Header Tabel Utama (Abu-abu Terang #EEEEEE + Teks Hitam Bold seperti PDF)
           for (let c = 0; c <= lastColIdx; c++) {
             setCellStyle(headerRowIdx, c, {
-              font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
-              fill: { fgColor: { rgb: '0F1B35' } },
+              font: { name: 'Calibri', sz: 9.5, bold: true, color: { rgb: '000000' } },
+              fill: { fgColor: { rgb: 'EEEEEE' } },
               alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
               border: headerBorder
             });
           }
 
-          // Style Baris Data (Zebra Striping + Warna Status/Ketepatan + Border Penuh)
-          const statusColIdx = isSingleStudent ? 2 : 4;
-          const ketInColIdx = isSingleStudent ? 4 : 6;
-          const ketOutColIdx = isSingleStudent ? 6 : 8;
-
+          // Style Baris Data (Monokrom Bersih: Putih / #FAFAFA + Border Penuh seperti PDF)
           for (let r = dataRowStart; r <= dataRowEnd; r++) {
             const isEven = ((r - dataRowStart) % 2 === 1);
-            const baseBg = isEven ? 'F8FAFC' : 'FFFFFF';
+            const baseBg = isEven ? 'FAFAFA' : 'FFFFFF';
             for (let c = 0; c <= lastColIdx; c++) {
-              const addr = window.XLSX.utils.encode_cell({ r, c });
-              const rawVal = ws[addr] ? String(ws[addr].v || '') : '';
-              let fillRgb = baseBg;
-              let fontRgb = '0F172A';
-              let isBoldCell = false;
-
-              if (dataBody.length === 0) {
-                fontRgb = '64748B';
-              } else if (c === statusColIdx) {
-                isBoldCell = true;
-                if (/hadir lengkap/i.test(rawVal)) { fillRgb = 'ECFDF5'; fontRgb = '047857'; }
-                else if (/lupa|belum|sedang/i.test(rawVal)) { fillRgb = 'FFFBEB'; fontRgb = 'B45309'; }
-                else if (/sakit/i.test(rawVal)) { fillRgb = 'FEF2F2'; fontRgb = 'B91C1C'; }
-                else if (/izin/i.test(rawVal)) { fillRgb = 'F5F3FF'; fontRgb = '6D28D9'; }
-              } else if (c === ketInColIdx) {
-                if (/telat/i.test(rawVal)) { fillRgb = 'FEF2F2'; fontRgb = 'B91C1C'; isBoldCell = true; }
-                else if (/lebih awal|tepat waktu/i.test(rawVal)) { fillRgb = 'ECFDF5'; fontRgb = '047857'; isBoldCell = true; }
-              } else if (c === ketOutColIdx) {
-                if (/pulang awal/i.test(rawVal)) { fillRgb = 'FFF7ED'; fontRgb = 'C2410C'; isBoldCell = true; }
-                else if (/pulang tepat/i.test(rawVal)) { fillRgb = 'EFF6FF'; fontRgb = '1D4ED8'; }
-              }
-
               setCellStyle(r, c, {
-                font: { name: 'Calibri', sz: 10, bold: isBoldCell, color: { rgb: fontRgb } },
-                fill: { fgColor: { rgb: fillRgb } },
+                font: { name: 'Calibri', sz: 9.5, bold: false, color: { rgb: '000000' } },
+                fill: { fgColor: { rgb: baseBg } },
                 alignment: {
                   horizontal: (dataBody.length === 0 || centerCols.has(c)) ? 'center' : 'left',
                   vertical: 'center',
@@ -1400,20 +1380,20 @@
             }
           }
 
-          // Style Blok Tanda Tangan
+          // Style Blok Tanda Tangan (Monokrom Hitam)
           [signRowStart, signRowStart + 1, signRowStart + 5].forEach((r, idx) => {
             const isBoldSign = idx >= 1;
             const styleSign = {
               font: {
                 name: 'Calibri',
-                sz: 10,
+                sz: 9.5,
                 bold: isBoldSign,
                 underline: (idx === 2),
-                color: { rgb: '0F172A' }
+                color: { rgb: '000000' }
               },
               alignment: { horizontal: 'center', vertical: 'center' }
             };
-            setCellStyle(r, 0, idx === 2 ? { font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '0F172A' } }, alignment: { horizontal: 'center', vertical: 'center' } } : styleSign);
+            setCellStyle(r, 0, idx === 2 ? { font: { name: 'Calibri', sz: 9.5, bold: false, color: { rgb: '000000' } }, alignment: { horizontal: 'center', vertical: 'center' } } : styleSign);
             setCellStyle(r, lastColIdx - 2, styleSign);
           });
 
