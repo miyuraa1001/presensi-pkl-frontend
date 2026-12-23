@@ -241,12 +241,23 @@
     }
 
     function openChangePasswordPage() {
+      const isAdm = currentUserRole === 'admin';
       const oldInput = document.getElementById('cfg-old-pwd');
       const newInput = document.getElementById('cfg-new-pwd');
       const confirmInput = document.getElementById('cfg-confirm-pwd');
+      const tipsEl = document.getElementById('pwd-tips-text');
       if (oldInput) { oldInput.value = ''; oldInput.type = 'password'; }
-      if (newInput) { newInput.value = ''; newInput.type = 'password'; }
+      if (newInput) {
+        newInput.value = '';
+        newInput.type = 'password';
+        newInput.placeholder = isAdm ? 'Masukkan kata sandi baru (bebas panjang karakter)' : 'Minimal 6 karakter';
+      }
       if (confirmInput) { confirmInput.value = ''; confirmInput.type = 'password'; }
+      if (tipsEl) {
+        tipsEl.innerText = isAdm
+          ? 'Sebagai HRD Admin, Anda bebas menentukan panjang kata sandi sesuai kebutuhan operasional. Jangan bagikan kata sandi Anda kepada orang lain.'
+          : 'Gunakan minimal 6 karakter kombinasi huruf & angka, dan jangan bagikan kata sandi Anda kepada orang lain.';
+      }
 
       const mainScreen = document.getElementById('settings-main-screen');
       const editScreen = document.getElementById('settings-edit-profile-screen');
@@ -482,51 +493,96 @@
     }
 
     async function saveNewPassword() {
-      const oldPwd = document.getElementById('cfg-old-pwd').value;
-      const newPwd = document.getElementById('cfg-new-pwd').value;
-      const confirmPwd = document.getElementById('cfg-confirm-pwd').value;
+      const oldPwd = document.getElementById('cfg-old-pwd').value.trim();
+      const newPwd = document.getElementById('cfg-new-pwd').value.trim();
+      const confirmPwd = document.getElementById('cfg-confirm-pwd').value.trim();
       const isAdm = currentUserRole === 'admin';
 
       if (!oldPwd) {
-        showAppAlert("Masukkan kata sandi lama / saat ini terlebih dahulu!", "Perhatian", "warning");
+        showAppAlert("Masukkan kata sandi lama / saat ini terlebih dahulu!", "warning", "Perhatian");
         return;
       }
-      if (!newPwd || newPwd.length < 6) {
-        showAppAlert("Kata sandi baru minimal harus 6 karakter!", "Perhatian", "warning");
+      if (!newPwd) {
+        showAppAlert("Masukkan kata sandi baru terlebih dahulu!", "warning", "Perhatian");
+        return;
+      }
+      if (!isAdm && newPwd.length < 6) {
+        showAppAlert("Kata sandi baru minimal harus 6 karakter!", "warning", "Perhatian");
         return;
       }
       if (newPwd !== confirmPwd) {
-        showAppAlert("Konfirmasi kata sandi baru tidak cocok!", "Perhatian", "warning");
+        showAppAlert("Konfirmasi kata sandi baru tidak cocok!", "warning", "Perhatian");
         return;
       }
 
-      // Verifikasi kata sandi lama langsung ke backend (tanpa password hardcoded di client)
+      const btnSave = document.getElementById('btn-save-new-pwd');
+      const oldBtnHtml = btnSave ? btnSave.innerHTML : '';
+      if (btnSave) {
+        btnSave.disabled = true;
+        btnSave.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi &amp; Menyimpan...</span>`;
+        if (window.lucide) lucide.createIcons();
+      }
+
       try {
-        const verifyRes = await fetch('/api/presensi', {
-          method: 'POST',
-          mode: 'same-origin',
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'login_user',
-            loginInput: currentUser.nim || currentUser.username || currentUser.nama,
-            password: oldPwd,
-            directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
-          })
+        // Kumpulkan semua identifier valid akun (hindari nilai kosong atau '-')
+        const rawIds = [
+          currentUser.nim,
+          localStorage.getItem('pkl_nim'),
+          currentUser.username,
+          localStorage.getItem('pkl_username'),
+          currentUser.email,
+          currentUser.nama
+        ];
+        const loginCandidates = [];
+        rawIds.forEach(val => {
+          const clean = String(val || '').trim();
+          if (clean && clean !== '-' && !loginCandidates.some(x => x.toLowerCase() === clean.toLowerCase())) {
+            loginCandidates.push(clean);
+          }
         });
-        const verifyData = await verifyRes.json();
-        if (!verifyData || verifyData.status !== 'success') {
-          showAppAlert("Kata sandi lama yang Anda masukkan tidak sesuai!", "Kata Sandi Salah", "error");
+
+        if (loginCandidates.length === 0) {
+          showAppAlert("Identitas akun tidak ditemukan. Silakan keluar dan login ulang terlebih dahulu.", "error", "Sesi Tidak Valid");
           return;
         }
-      } catch (err) {
-        showAppAlert("Gagal memverifikasi kata sandi ke server. Periksa koneksi internet Anda.", "Koneksi Gagal", "error");
-        return;
-      }
 
-      // Sinkronkan kata sandi baru ke database Google Sheets melalui Vercel Proxy
-      try {
-        await fetch('/api/presensi', {
+        // Verifikasi kata sandi lama langsung ke backend (coba kandidat identifier jika NPK/NIM berbeda dari Username)
+        let verifyData = null;
+        let verifiedUser = null;
+        for (let i = 0; i < loginCandidates.length; i++) {
+          const verifyRes = await fetch('/api/presensi', {
+            method: 'POST',
+            mode: 'same-origin',
+            cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'login_user',
+              loginInput: loginCandidates[i],
+              password: oldPwd,
+              directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
+            })
+          });
+          verifyData = await verifyRes.json().catch(() => null);
+          if (verifyData && verifyData.status === 'success') {
+            verifiedUser = verifyData.user || null;
+            if (verifyData.sessionToken) {
+              localStorage.setItem('pkl_session_token', verifyData.sessionToken);
+            }
+            break;
+          }
+          if (verifyData && verifyData.code === 'RATE_LIMITED') {
+            showAppAlert(verifyData.message || "Terlalu banyak percobaan gagal. Silakan tunggu 5 menit lalu coba lagi.", "error", "Login Dibatasi Sementara");
+            return;
+          }
+        }
+
+        if (!verifyData || verifyData.status !== 'success') {
+          showAppAlert("Kata sandi lama yang Anda masukkan tidak sesuai dengan database!", "error", "Kata Sandi Salah");
+          return;
+        }
+
+        // Sinkronkan kata sandi baru ke database Google Sheets melalui Vercel Proxy
+        const updateRes = await fetch('/api/presensi', {
           method: 'POST',
           mode: 'same-origin',
           cache: 'no-store',
@@ -536,23 +592,39 @@
             sessionToken: getAuthSessionToken(),
             role: isAdm ? 'admin' : 'student',
             statusRole: isAdm ? 'Admin' : 'anak PKL',
-            nim: currentUser.nim,
-            nama: currentUser.nama,
-            username: currentUser.username || currentUser.nama,
+            nim: (verifiedUser && verifiedUser.nim) || currentUser.nim,
+            nama: (verifiedUser && verifiedUser.nama) || currentUser.nama,
+            username: (verifiedUser && verifiedUser.username) || currentUser.username || currentUser.nama,
             password: newPwd,
             directGasUrl: (currentUser.apiUrl && currentUser.apiUrl.startsWith('http')) ? currentUser.apiUrl : undefined
           })
         });
-      } catch (err) {
-        console.warn('GAS password sync error:', err);
-      }
+        const updateData = await updateRes.json().catch(() => null);
+        if (!updateRes.ok || !updateData || updateData.status !== 'success') {
+          showAppAlert(
+            (updateData && updateData.message) || "Gagal menyimpan kata sandi baru ke database. Silakan coba lagi.",
+            "error",
+            "Gagal Memperbarui Sandi"
+          );
+          return;
+        }
 
-      localStorage.removeItem('pkl_user_password');
-      document.getElementById('cfg-old-pwd').value = '';
-      document.getElementById('cfg-new-pwd').value = '';
-      document.getElementById('cfg-confirm-pwd').value = '';
-      closeChangePasswordPage();
-      showAppToast("Kata Sandi Diperbarui", "Kata sandi akun Anda berhasil disimpan dan disinkronkan.", "success");
+        localStorage.removeItem('pkl_user_password');
+        document.getElementById('cfg-old-pwd').value = '';
+        document.getElementById('cfg-new-pwd').value = '';
+        document.getElementById('cfg-confirm-pwd').value = '';
+        closeChangePasswordPage();
+        showAppToast("Kata Sandi Diperbarui", "Kata sandi akun Anda berhasil disimpan dan disinkronkan ke database.", "success");
+      } catch (err) {
+        console.warn('saveNewPassword error:', err);
+        showAppAlert("Gagal terhubung ke server untuk mengubah kata sandi. Periksa koneksi internet Anda.", "error", "Koneksi Gagal");
+      } finally {
+        if (btnSave) {
+          btnSave.disabled = false;
+          btnSave.innerHTML = oldBtnHtml;
+          if (window.lucide) lucide.createIcons();
+        }
+      }
     }
 
     async function handleLogout() {

@@ -1731,7 +1731,7 @@
               </div>
               <div class="text-[11px] sm:text-xs text-amber-900/90 leading-relaxed">
                 <p class="font-bold text-amber-900">Tips Keamanan Kata Sandi</p>
-                <p class="mt-0.5">Gunakan minimal 6 karakter kombinasi huruf &amp; angka, dan jangan bagikan kata sandi Anda kepada orang lain.</p>
+                <p id="pwd-tips-text" class="mt-0.5">Gunakan minimal 6 karakter kombinasi huruf &amp; angka, dan jangan bagikan kata sandi Anda kepada orang lain.</p>
               </div>
             </div>
 
@@ -1771,7 +1771,7 @@
               <button type="button" onclick="closeChangePasswordPage()" class="w-full sm:w-36 h-12 min-h-[48px] flex-shrink-0 bg-white hover:bg-slate-100 active:scale-[0.98] text-slate-700 rounded-xl font-bold text-sm border border-slate-200 transition cursor-pointer">
                 Batal
               </button>
-              <button type="button" onclick="saveNewPassword()" class="w-full sm:flex-1 h-12 min-h-[48px] flex-shrink-0 bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white rounded-xl font-bold text-sm transition shadow-sm shadow-amber-600/20 flex items-center justify-center gap-2 cursor-pointer">
+              <button type="button" id="btn-save-new-pwd" onclick="saveNewPassword()" class="w-full sm:flex-1 h-12 min-h-[48px] flex-shrink-0 bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white rounded-xl font-bold text-sm transition shadow-sm shadow-amber-600/20 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70 disabled:cursor-wait">
                 <i data-lucide="key" class="w-4 h-4"></i>
                 <span>Simpan Kata Sandi Baru</span>
               </button>
