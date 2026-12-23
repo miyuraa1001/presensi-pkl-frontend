@@ -546,7 +546,7 @@
 
         doc.autoTable({
           startY: 41,
-          head: [['No', 'NIM / NISN', 'Nama Lengkap', 'Asal Sekolah & Jurusan', 'Cabang PKL', 'No. WhatsApp', 'Email Aktif', 'Rekap (H/S/I)', 'Status']],
+          head: [['No', 'NPK / NISN', 'Nama Lengkap', 'Instansi & Divisi / Jurusan', 'Cabang PKL', 'No. WhatsApp', 'Email Aktif', 'Rekap (H/S/I)', 'Status']],
           body: bodyRows,
           theme: 'grid',
           margin: { left: marginX, right: marginX },

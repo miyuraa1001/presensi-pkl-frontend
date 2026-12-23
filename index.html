@@ -782,7 +782,7 @@
                   <tr class="bg-[#EFF6FF]/90 border-b border-blue-100 text-[#0F172A] font-bold text-xs">
                     <th class="py-3 px-3.5 w-11 text-center">No</th>
                     <th class="py-3 px-3.5">Nama Siswa &amp; NIM</th>
-                    <th class="py-3 px-3.5">Asal Sekolah &amp; Jurusan</th>
+                    <th class="py-3 px-3.5">Instansi &amp; Divisi / Jurusan</th>
                     <th class="py-3 px-3.5">Kontak (WA &amp; Email)</th>
                     <th class="py-3 px-3.5">Kehadiran Hari Ini</th>
                     <th class="py-3 px-3.5">Status PKL</th>
@@ -1026,11 +1026,11 @@
           <div class="grid grid-cols-2 gap-2 text-xs p-3 bg-slate-50 border border-slate-300 rounded-lg mb-4" id="print-user-meta-grid">
             <div>
               <p><span class="font-bold text-slate-600">Nama Siswa:</span> <span id="print-nama" class="font-black text-slate-900">Mekanik PKL</span></p>
-              <p class="mt-1"><span class="font-bold text-slate-600">NISN / NIM:</span> <span id="print-nim" class="font-mono font-bold text-slate-900">-</span></p>
+              <p class="mt-1"><span class="font-bold text-slate-600">NPK / NISN:</span> <span id="print-nim" class="font-mono font-bold text-slate-900">-</span></p>
             </div>
             <div>
-              <p><span class="font-bold text-slate-600">Asal Sekolah:</span> <span id="print-instansi" class="font-bold text-slate-900">-</span></p>
-              <p class="mt-1"><span class="font-bold text-slate-600">Program Keahlian:</span> <span id="print-jurusan" class="font-bold text-slate-900">Teknik Kendaraan Ringan (TKR)</span></p>
+              <p><span class="font-bold text-slate-600">Asal Sekolah / Instansi:</span> <span id="print-instansi" class="font-bold text-slate-900">-</span></p>
+              <p class="mt-1"><span class="font-bold text-slate-600">Divisi / Jurusan:</span> <span id="print-jurusan" class="font-bold text-slate-900">-</span></p>
             </div>
           </div>
         </div>
@@ -1297,7 +1297,7 @@
                     </div>
                     <h3 id="info-profile-nama" class="font-black text-white text-lg sm:text-2xl tracking-tight mt-1 truncate drop-shadow-xs">Mekanik PKL</h3>
                     <div class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-0.5 rounded-lg bg-white/10 backdrop-blur-xs border border-white/15 text-[11px] font-mono">
-                      <span id="info-profile-nim-label" class="text-blue-200/80">NISN / NIM:</span>
+                      <span id="info-profile-nim-label" class="text-blue-200/80">NPK / NISN:</span>
                       <span id="info-profile-nim" class="font-bold text-white tracking-wide">-</span>
                     </div>
                   </div>
@@ -1322,7 +1322,7 @@
                     <i data-lucide="graduation-cap" class="w-4 h-4"></i>
                   </div>
                   <div class="min-w-0">
-                    <p id="info-profile-lbl-col1" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asal Sekolah / Kampus</p>
+                    <p id="info-profile-lbl-col1" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asal Sekolah / Instansi</p>
                     <p id="info-profile-instansi" class="font-extrabold text-slate-800 text-xs sm:text-sm mt-0.5 leading-snug">-</p>
                   </div>
                 </div>
@@ -1332,8 +1332,8 @@
                     <i data-lucide="award" class="w-4 h-4"></i>
                   </div>
                   <div class="min-w-0">
-                    <p id="info-profile-lbl-col2" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Program Keahlian</p>
-                    <p id="info-profile-jurusan" class="font-extrabold text-slate-800 text-xs sm:text-sm mt-0.5 leading-snug">Teknik Kendaraan Ringan (TKR)</p>
+                    <p id="info-profile-lbl-col2" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Divisi / Posisi / Jurusan</p>
+                    <p id="info-profile-jurusan" class="font-extrabold text-slate-800 text-xs sm:text-sm mt-0.5 leading-snug">-</p>
                   </div>
                 </div>
               </div>
@@ -1665,16 +1665,16 @@
                 <input type="text" id="cfg-nama" placeholder="Contoh: Muhammad Rizky" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-semibold text-slate-800">
               </div>
               <div>
-                <label id="edit-profile-lbl-nim" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">NISN / NIM / ID PKL</label>
-                <input type="text" id="cfg-nim" placeholder="Contoh: 20241001" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-slate-800">
+                <label id="edit-profile-lbl-nim" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">NPK / NISN</label>
+                <input type="text" id="cfg-nim" placeholder="Contoh: 20241001 / NPK" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-slate-800">
               </div>
               <div>
-                <label id="edit-profile-lbl-instansi" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Asal Sekolah / Kampus (Instansi)</label>
-                <input type="text" id="cfg-instansi" placeholder="SMKN 2 Bandar Lampung" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
+                <label id="edit-profile-lbl-instansi" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Asal Sekolah / Instansi (Opsional)</label>
+                <input type="text" id="cfg-instansi" placeholder="Contoh: SMKN 2 Bandar Lampung (Opsional)" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
               </div>
               <div class="sm:col-span-2">
-                <label id="edit-profile-lbl-jurusan" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Jurusan / Program Keahlian</label>
-                <input type="text" id="cfg-jurusan" placeholder="Teknik Kendaraan Ringan (TKR) / Otomotif" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
+                <label id="edit-profile-lbl-jurusan" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Divisi / Posisi / Jurusan (Opsional)</label>
+                <input type="text" id="cfg-jurusan" placeholder="Contoh: Admin, Mekanik, atau TKR (Opsional)" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-slate-800 font-medium">
               </div>
               <div>
                 <label id="edit-profile-lbl-phone" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">No. WhatsApp / Kontak</label>
@@ -2244,10 +2244,10 @@
           <p class="text-[10px] text-slate-400 mt-0.5">Titik koordinat dan radius geofence presensi otomatis mengikuti tempat PKL ini.</p>
         </div>
 
-        <!-- NIM / NISN & Username -->
+        <!-- NPK / NISN & Username -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-bold text-slate-700 mb-1">NIM / NISN Peserta *</label>
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">NPK / NISN Peserta *</label>
             <div class="relative">
               <input type="text" id="reg-nim" required placeholder="Contoh: 123456" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
               <i data-lucide="badge-id" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
@@ -2256,7 +2256,7 @@
           <div>
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Username Akun *</label>
             <div class="relative">
-              <input type="text" id="reg-username" required placeholder="Contoh: nama_siswa" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
+              <input type="text" id="reg-username" required placeholder="Contoh: nama_peserta" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500 font-mono">
               <i data-lucide="at-sign" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
             </div>
           </div>
@@ -2264,28 +2264,28 @@
 
         <!-- Nama Lengkap -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Nama Lengkap *</label>
           <div class="relative">
-            <input type="text" id="reg-nama" required placeholder="Contoh: Nama Lengkap Siswa" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="reg-nama" required placeholder="Contoh: Nama Lengkap Peserta" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
             <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
           </div>
         </div>
 
-        <!-- Asal Sekolah / Kampus -->
+        <!-- Asal Sekolah / Instansi (Opsional) -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Asal Sekolah / Kampus *</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Asal Sekolah / Instansi <span class="text-slate-400 font-normal">(Opsional)</span></label>
           <div class="relative">
-            <input type="text" id="reg-instansi" required placeholder="Contoh: SMKN 2 Bandar Lampung" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="reg-instansi" placeholder="Contoh: SMKN 2 Bandar Lampung (kosongkan jika pemagangan karyawan)" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
             <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
           </div>
         </div>
 
-        <!-- Jurusan / Program Keahlian -->
+        <!-- Divisi / Posisi / Jurusan (Opsional) -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-700 mb-1">Jurusan / Program Keahlian *</label>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Divisi / Posisi / Jurusan <span class="text-slate-400 font-normal">(Opsional)</span></label>
           <div class="relative">
-            <input type="text" id="reg-jurusan" required placeholder="Contoh: Teknik Kendaraan Ringan (TKR)" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
-            <i data-lucide="wrench" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="reg-jurusan" placeholder="Contoh: Admin, Mekanik, atau TKR (Opsional)" class="w-full px-3 py-2 pl-9 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-blue-500">
+            <i data-lucide="briefcase" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
           </div>
         </div>
 
@@ -2368,20 +2368,20 @@
 
       <form id="form-add-student" onsubmit="handleSaveNewStudent(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-700 mb-1">NIM / NISN Siswa *</label>
-          <input type="text" id="add-student-nim" required placeholder="Contoh: 210103099" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono">
+          <label class="block font-bold text-slate-700 mb-1">NPK / NISN *</label>
+          <input type="text" id="add-student-nim" required placeholder="Contoh: 210103099 atau NPK" class="w-full px-3 py-2 rounded-xl border border-slate-200 font-mono">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nama Lengkap Siswa *</label>
+          <label class="block font-bold text-slate-700 mb-1">Nama Lengkap *</label>
           <input type="text" id="add-student-nama" required placeholder="Contoh: Ahmad Fauzan" class="w-full px-3 py-2 rounded-xl border border-slate-200">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Asal Sekolah / Kampus *</label>
-          <input type="text" id="add-student-instansi" required placeholder="Contoh: SMKN 2 Bandar Lampung" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+          <label class="block font-bold text-slate-700 mb-1">Asal Sekolah / Instansi <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input type="text" id="add-student-instansi" placeholder="Contoh: SMKN 2 Bandar Lampung (kosongkan jika pemagangan)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Jurusan / Program Keahlian *</label>
-          <input type="text" id="add-student-jurusan" required placeholder="Contoh: Teknik Kendaraan Ringan (TKR)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+          <label class="block font-bold text-slate-700 mb-1">Divisi / Posisi / Jurusan <span class="text-slate-400 font-normal">(Opsional)</span></label>
+          <input type="text" id="add-student-jurusan" placeholder="Contoh: Admin, Mekanik, atau TKR (Opsional)" class="w-full px-3 py-2 rounded-xl border border-slate-200">
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Tempat / Cabang PKL *</label>

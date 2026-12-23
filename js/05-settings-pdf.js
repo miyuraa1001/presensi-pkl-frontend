@@ -776,16 +776,16 @@
           doc.setFont('helvetica', 'bold'); doc.text('Nama Siswa', colLeftX, boxY + 5.5);
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${st.nama || '-'}`, colLeftX + 24, boxY + 5.5);
 
-          doc.setFont('helvetica', 'bold'); doc.text('NISN / NIM', colLeftX, boxY + 11.2);
+          doc.setFont('helvetica', 'bold'); doc.text('NPK / NISN', colLeftX, boxY + 11.2);
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${st.nim || '-'}`, colLeftX + 24, boxY + 11.2);
 
           doc.setFont('helvetica', 'bold'); doc.text('Periode', colLeftX, boxY + 16.9);
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${periodeLabel}`, colLeftX + 24, boxY + 16.9);
 
-          doc.setFont('helvetica', 'bold'); doc.text('Asal Sekolah', colRightX, boxY + 5.5);
+          doc.setFont('helvetica', 'bold'); doc.text('Asal Instansi', colRightX, boxY + 5.5);
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.instansi || '-').slice(0, 36)}`, colRightX + 27, boxY + 5.5);
 
-          doc.setFont('helvetica', 'bold'); doc.text('Program Keahlian', colRightX, boxY + 11.2);
+          doc.setFont('helvetica', 'bold'); doc.text('Divisi / Jurusan', colRightX, boxY + 11.2);
           doc.setFont('helvetica', 'normal'); doc.text(`:  ${String(st.jurusan || '-').slice(0, 36)}`, colRightX + 27, boxY + 11.2);
 
           doc.setFont('helvetica', 'bold'); doc.text('Ringkasan', colRightX, boxY + 16.9);
@@ -884,7 +884,7 @@
             10: { cellWidth: 31.9 }
           };
         } else {
-          headCols = [['No', 'Tanggal', 'Nama Siswa & NIM', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi']];
+          headCols = [['No', 'Tanggal', 'Nama & NPK / NISN', 'Status', 'Jam Masuk', 'Ketepatan Masuk', 'Jam Pulang', 'Ketepatan Pulang', 'Radius IN', 'Radius OUT', 'Durasi']];
           bodyRows = data.rows.map((item, idx) => {
             const jamIn = item.inTime && item.inTime !== '-' ? `${item.inTime} WIB` : '-';
             let jamOut = '-';

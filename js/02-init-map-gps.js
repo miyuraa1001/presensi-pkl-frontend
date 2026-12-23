@@ -256,7 +256,7 @@
       if (printMeta) {
         printMeta.innerText = isAdm
           ? `Pembimbing: ${currentUser.nama} | NPK: ${currentUser.nim} | Divisi: ${currentUser.jurusan}`
-          : `Nama: ${currentUser.nama} | NIM: ${currentUser.nim} | Jurusan: ${currentUser.jurusan}`;
+          : `Nama: ${currentUser.nama} | NPK/NISN: ${currentUser.nim} | Divisi/Jurusan: ${currentUser.jurusan}`;
       }
 
       const printNama = document.getElementById('print-nama');
@@ -393,9 +393,9 @@
           infoRolePill.className = "px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-400/20 text-cyan-200 border border-cyan-300/30";
         }
         if (infoSubrolePill) infoSubrolePill.innerText = "Workshop Astra Daihatsu";
-        if (infoNimLabel) infoNimLabel.innerText = "NISN / NIM:";
-        if (infoLblCol1) infoLblCol1.innerText = "Asal Sekolah / Kampus";
-        if (infoLblCol2) infoLblCol2.innerText = "Program Keahlian";
+        if (infoNimLabel) infoNimLabel.innerText = "NPK / NISN:";
+        if (infoLblCol1) infoLblCol1.innerText = "Asal Sekolah / Instansi";
+        if (infoLblCol2) infoLblCol2.innerText = "Divisi / Posisi / Jurusan";
         if (infoLblCol3) infoLblCol3.innerText = "Penempatan Praktik (PKL)";
         if (infoTagCol3) infoTagCol3.innerText = "Cabang Resmi";
 
@@ -403,9 +403,9 @@
         if (editSub) editSub.innerText = "Ubah identitas dan foto profil siswa PKL";
         if (editAvatarTitle) editAvatarTitle.innerText = "Foto Profil Peserta PKL";
         if (editLblNama) editLblNama.innerHTML = `Nama Lengkap Siswa <span class="text-red-500">*</span>`;
-        if (editLblNim) editLblNim.innerText = "NISN / NIM / ID PKL";
-        if (editLblInstansi) editLblInstansi.innerText = "Asal Sekolah / Kampus (Instansi)";
-        if (editLblJurusan) editLblJurusan.innerText = "Jurusan / Program Keahlian";
+        if (editLblNim) editLblNim.innerText = "NPK / NISN";
+        if (editLblInstansi) editLblInstansi.innerText = "Asal Sekolah / Instansi (Opsional)";
+        if (editLblJurusan) editLblJurusan.innerText = "Divisi / Posisi / Jurusan (Opsional)";
         if (editLblPhone) editLblPhone.innerText = "No. WhatsApp Siswa";
         if (editLblEmail) editLblEmail.innerText = "Alamat Email";
       }

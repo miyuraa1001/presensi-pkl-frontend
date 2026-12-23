@@ -131,7 +131,7 @@
       const inputPwd = elPwd ? elPwd.value : '';
 
       if (!inputNim) {
-        showAppAlert("Masukkan NIM / NISN atau Username Anda!", "Peringatan", "warning");
+        showAppAlert("Masukkan NPK / NISN atau Username Anda!", "Peringatan", "warning");
         return;
       }
       if (!inputPwd) {
@@ -274,8 +274,11 @@
       const pwd = document.getElementById('reg-password').value;
       const pwdConfirm = document.getElementById('reg-password-confirm').value;
 
-      if (!nim || !nama || !instansi || !jurusan || !phone || !email || !pwd) {
-        showAppAlert("Seluruh data identitas peserta PKL (termasuk Nomor WhatsApp dan Email aktif) wajib diisi!", "Perhatian", "warning");
+      const instansiVal = instansi || '-';
+      const jurusanVal = jurusan || '-';
+
+      if (!nim || !nama || !phone || !email || !pwd) {
+        showAppAlert("NPK/NISN, Nama Lengkap, Nomor WhatsApp aktif, Email aktif, dan Kata Sandi wajib diisi!", "Perhatian", "warning");
         return;
       }
 
@@ -327,8 +330,8 @@
             nama: nama,
             username: username,
             cabang: cabang,
-            instansi: instansi,
-            jurusan: jurusan,
+            instansi: instansiVal,
+            jurusan: jurusanVal,
             phone: phone,
             email: email,
             password: pwd,
@@ -343,8 +346,8 @@
         currentUser.nim = nim;
         currentUser.username = username;
         currentUser.cabang = cabang;
-        currentUser.instansi = instansi;
-        currentUser.jurusan = jurusan;
+        currentUser.instansi = instansiVal;
+        currentUser.jurusan = jurusanVal;
         currentUser.phone = phone;
         currentUser.email = email;
         currentUser.foto = avatarBase64;
@@ -354,8 +357,8 @@
         localStorage.setItem('pkl_nim', nim);
         localStorage.setItem('pkl_username', username);
         localStorage.setItem('pkl_user_cabang', cabang);
-        localStorage.setItem('pkl_instansi', instansi);
-        localStorage.setItem('pkl_jurusan', jurusan);
+        localStorage.setItem('pkl_instansi', instansiVal);
+        localStorage.setItem('pkl_jurusan', jurusanVal);
         localStorage.setItem('pkl_phone', phone);
         localStorage.setItem('pkl_email', email);
         localStorage.removeItem('pkl_user_password');
@@ -377,8 +380,8 @@
           nama,
           username,
           cabang,
-          instansi,
-          jurusan,
+          instansi: instansiVal,
+          jurusan: jurusanVal,
           phone,
           email,
           status: 'Aktif',
@@ -404,7 +407,7 @@
 
         const branchInfo = getBranchConfig(cabang);
         showAppAlert(
-          `Selamat Datang, ${nama}!\n\nProfil peserta PKL Anda berhasil terdaftar dan data lengkap telah tersimpan di database Astra Daihatsu.\n\n• NIM/NISN: ${nim}\n• Username: ${username}\n• Cabang Penempatan: ${branchInfo.name}\n• Sekolah: ${instansi}\n• Jurusan: ${jurusan}\n• No. WhatsApp: ${phone}\n• Email Aktif: ${email}\n\nSeluruh menu presensi, geofencing lokasi ${branchInfo.name}, izin/sakit, dan rekapitulasi kini sudah aktif dan dapat diakses.`,
+          `Selamat Datang, ${nama}!\n\nProfil peserta Anda berhasil terdaftar dan data lengkap telah tersimpan di database Astra Daihatsu.\n\n• NPK / NISN: ${nim}\n• Username: ${username}\n• Cabang Penempatan: ${branchInfo.name}\n• Asal Sekolah / Instansi: ${instansiVal}\n• Divisi / Posisi / Jurusan: ${jurusanVal}\n• No. WhatsApp: ${phone}\n• Email Aktif: ${email}\n\nSeluruh menu presensi, geofencing lokasi ${branchInfo.name}, izin/sakit, dan rekapitulasi kini sudah aktif dan dapat diakses.`,
           "Registrasi & Profil Berhasil",
           "success"
         );
@@ -451,7 +454,7 @@
       const password = (pwdEl && pwdEl.value.trim()) ? pwdEl.value.trim() : '1234';
 
       if (!nim || !nama || !phone || !email) {
-        showAppAlert("NIM, Nama Siswa, Nomor WhatsApp aktif, dan Email aktif wajib diisi!", "Perhatian", "warning");
+        showAppAlert("NPK/NISN, Nama Lengkap, Nomor WhatsApp aktif, dan Email aktif wajib diisi!", "Perhatian", "warning");
         return;
       }
 
@@ -493,8 +496,8 @@
             nama: nama,
             username: nama,
             password: password,
-            instansi: instansi || 'SMK Mitra Astra',
-            jurusan: jurusan || 'Teknik Kendaraan Ringan (TKR)',
+            instansi: instansi || '-',
+            jurusan: jurusan || '-',
             cabang: cabang,
             phone: phone || '-',
             email: email || '-',
@@ -520,8 +523,8 @@
         students.push({
           nim: nim,
           nama: nama,
-          instansi: instansi || 'SMK Mitra Astra',
-          jurusan: jurusan || 'Teknik Kendaraan Ringan (TKR)',
+          instansi: instansi || '-',
+          jurusan: jurusan || '-',
           cabang: cabang,
           phone: phone || '-',
           email: email || '',
